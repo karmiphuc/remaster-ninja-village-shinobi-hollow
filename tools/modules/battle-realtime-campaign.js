@@ -28,7 +28,7 @@ function rtDeploymentHTML(){if(!rtBattleChosen())return '<p class="note" style="
  return `<div class="rt-deploy"><b>Real-time field combat</b><span class="muted"> · ${BT.siege?'Classic wall siege, then real-time after the breach.':'Continuous attacks, physical projectiles and cavalry orders.'}</span><div class="row wrap">${['inf','gun','arc','cav'].filter(t=>BT.A[0].groups.some(g=>g.type===t)).map(t=>`<label>${icon('u_'+t)} ${UNITS[t].name} <select data-rt-deploy="${t}" aria-label="${UNITS[t].name} stance">${Object.keys(GrandCombat.stances[t]).map(k=>`<option value="${k}"${G.battleStances?.[t]===k?' selected':''}>${GrandCombat.stances[t][k].name}</option>`).join('')}</select></label>`).join('')}</div><small class="muted">Army tactics, commander skills, Ki and cinematic duels still apply. Shape and cavalry targets can be changed on the field.</small></div>`;
 }
 function rtBindDeployment(){for(const el of $$('[data-rt-deploy]'))el.onchange=()=>{(G.battleStances||={})[el.dataset.rtDeploy]=el.value;};}
-function rtNormalizeStyle(s,g,side,cache){if(cache.has(s))return cache.get(s);const k=s.sprs,r=reactionRecipe(s,g),faces={},frames={idle:k.idle[0],idle2:k.idle[1]||k.idle[0],runA:k.run?.[0]||k.idle[0],runB:k.run?.[2]||k.run?.[1]||k.idle[0],wind:k.wind||k.atk,aim:k.aim||k.idle[0],atk:k.atk||k.idle[0],follow:k.follow||k.atk,recover:k.recover||k.idle[0],reload:k.reload||k.recover||k.idle[0],brace:k.brace||k.wind||k.idle[0],cheer:k.cheer||k.idle[0]};
+function rtNormalizeStyle(s,g,side,cache){if(cache.has(s))return cache.get(s);const k=s.sprs,r=reactionRecipe(s,g),faces={},frames={idle:k.idle[0],idle2:k.idle[1]||k.idle[0],runA:k.run?.[0]||k.idle[0],runB:k.run?.[2]||k.run?.[1]||k.idle[0],wind:k.wind||k.atk,aim:k.aim||k.idle[0],atk:k.atk||k.idle[0],follow:k.follow||k.atk,recover:k.recover||k.idle[0],reload:k.reload||k.recover||k.idle[0],brace:k.brace||k.wind||k.idle[0],cheer:k.cheer||k.idle[0],hurt:k.hurt||k.idle[0]};
  if(r){const sample={...s,fate:{kind:'death',recipe:r},droppedHat:false};for(const key of ['stagger','kneel','rest','panic']){frames[key]=reactionFrame(sample,g,key);faces[key]=1;}sample.fate.kind='rout';for(const key of ['runA','runB']){frames['flee'+key]=reactionFrame(sample,g,key);faces['flee'+key]=1;}}
  else{frames.stagger=k.hurt||k.idle[0];frames.kneel=frames.rest=k.fall||k.hurt||k.idle[0];frames.panic=frames.stagger;frames.fleerunA=frames.runA;frames.fleerunB=frames.runB;}
  const weapon=r?.L.gear?.w||s.look?.gear?.w||s.artKit?.w,meta=ITEMS[weapon];
@@ -58,11 +58,11 @@ function rtMakeCampaignModel(){const session=BT,styleCache=new WeakMap(),sources
  const sim={A:session.A,random:rng,clock:()=>{},power:(g,force,kind,scale=1,charged=kind==='cav',actor=null)=>{const A=session.A[sideOf(g)],ranged=kind==='gun'||kind==='arc',tac=TACTICS[tacFam(g)].mod,
    ret=Math.min(1,retEq(g)/Math.max(1,g.troops)),personal=A.mode==='army'&&!g.heroOnly&&!actor?.personal?(heroBudgets.get(g)?.rank||1):1,
    skills=1+(A.strat||0)*.05+(g.mods.attackup||0)*.1+(A.beast?.[kind]||0),
-   weaponSkill=ranged?1+(g.mods.marksman||0)*.08:kind==='cav'&&charged?1+(g.mods.cavmaster||0)*.1:1,j=session.jutsu[sideOf(g)]==='clone'?1.4:1;
+   weaponSkill=ranged?1+(g.mods.marksman||0)*.08:kind==='cav'&&charged?1+(g.mods.cavmaster||0)*.1:1,j=session.jutsu[sideOf(g)]==='clone'?JUTSU_K.clone:1;
   return force*(1+ret)*personal*UNITS[kind].atk*g.atkMul*battleAttack(g)*tac[ranged?'rng':'mel']*skills*weaponSkill*j*tateAtk(g)*scale*(.88+rng()*.24);
  },prepareShot:(p,g)=>{p.counterFamily=tacFam(g);p.counterPower=rtCounterPower(g);},impact:(power,to,force,kind,from,shot)=>{const ward=kind==='gun'?to.mods.bulletres:kind==='arc'?to.mods.arrowres:kind==='cav'?to.mods.horseres:0,
    frozen=shot?.counterFamily!=null,fam=frozen?shot.counterFamily:from?tacFam(from):null,counter=fam&&COUNTER[fam]===tacFam(to)?(frozen?shot.counterPower:rtCounterPower(from)):1,
-   mask=session.jutsu[sideOf(to)]==='smoke'&&(kind==='gun'||kind==='arc')?.4:1,
+   mask=session.jutsu[sideOf(to)]==='smoke'&&(kind==='gun'||kind==='arc')?JUTSU_K.smoke:1,
     owner=shot?.from?.personal?shot.from.commander:shot?.personal?shot.commander:from?.solo,
     mult=(1-Math.min(.6,(ward||0)*.1))*(1-Math.min(.3,(to.mods.shadow||0)*.05))*TACTICS[tacFam(to)].mod.take*counter*personalDamageGuard(to,kind)*(owner?rtPersonalFactor(owner,to,kind):1)*tateTake(to,kind)*mask;
   return battleDamage(power,battleResistance(to),mult,force);
@@ -100,7 +100,7 @@ function rtMakeCampaignModel(){const session=BT,styleCache=new WeakMap(),sources
   }
  }
  for(let side=0;side<2;side++){const A=session.A[side];for(const g of A.groups){for(const s of g.spr)if(!mapped.has(s))addExtra(s,g,side);for(const s of g.heroes||[]){addExtra(s,g,side);for(const q of s.guards||[])addExtra(q,g,side,s);if(s.pet)addExtra(s.pet,g,side,s);}}for(const s of A.hqSpr||[])addExtra(s,s.g,side,null,true);}
- rt.view=GrandFieldView.create($('#battle-cv'),art,rt.model,{ground:rtGround,canvasFactory:gameCanvas,castle:!!session.siege,terrainScale:.5,framing:!!session.deploy,standards:!!session.deploy,deployment:session.deploy,shake:()=>rtShakeAmount(rt),top:$('#bformations').getBoundingClientRect().bottom-$('#battle-cv').getBoundingClientRect().top+8,bottom:100,extras:()=>extras,enabled:()=>!!BT&&BT===session&&rtIsFieldView(),select:f=>rtSelectFormation(f.id),preview:rtPreviewDeployment,place:rtDeployAt});
+ rt.view=GrandFieldView.create($('#battle-cv'),art,rt.model,{ground:rtGround,canvasFactory:gameCanvas,castle:!!session.siege,terrainScale:.8,framing:!!session.deploy,standards:!!session.deploy,deployment:session.deploy,shake:()=>rtShakeAmount(rt),top:$('#bformations').getBoundingClientRect().bottom-$('#battle-cv').getBoundingClientRect().top+8,bottom:100,extras:()=>extras,enabled:()=>!!BT&&BT===session&&rtIsFieldView(),select:f=>rtSelectFormation(f.id),preview:rtPreviewDeployment,place:rtDeployAt});
  rtRefreshHeroBudgets(rt);rt.model.syncOfficers();rtUpdateExtras(0);return rt;
 }
 function rtUpdateExtras(dt){const R=BT.rt,t=R.model.time;for(const f of R.model.groups){f.g.front=f.x/1400*BT.WW;f.g.hx=f.g.front;f.g.hy=BT.fy0+f.y/1020*(BT.fy1-BT.fy0);for(const m of f.members){if(m.alive)rtMapSource(m);else if(m.source.fate)updateLifeState(m.source,dt,f.g,f.side);}}
@@ -115,7 +115,7 @@ function rtUpdateExtras(dt){const R=BT.rt,t=R.model.time;for(const f of R.model.
   }
   tx=clamp(tx,45,1355);ty=clamp(ty,70,950);if(!m.positioned){m.x=m.hq?tx:f.x+f.face*8;m.y=ty;m.positioned=true;}
   const dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy),step=(m.hq?60:Math.max(owner?100:65,f.speed+(m.vanguard?45:15)))*dt;
-  m.moving=d>.7&&step>0;if(d>0&&step>0){m.x+=dx/d*Math.min(d,step);m.y+=dy/d*Math.min(d,step);}m.face=m.chargeTarget?.alive&&m.vanguard?(m.chargeTarget.x>=m.x?1:-1):f.face;
+  m.moving=d>.7&&step>0;if(d>0&&step>0){m.x+=dx/d*Math.min(d,step);m.y+=dy/d*Math.min(d,step);}m.face=m.chargeTarget?.alive&&m.vanguard?(m.chargeTarget.x>=m.x?1:-1):owner?owner.face:f.look||f.face;
   m.pendingAt=0;m.actionAt=f.lastStrikeAt;m.shotAt=(f.type==='arc'||f.type==='gun')&&f.fired>0?f.lastShotAt:-100;m.aimUntil=0;
   rtMapSource(m);
  }
