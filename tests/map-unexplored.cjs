@@ -12,6 +12,8 @@ try{const p=await browser.newPage({viewport:{width:1100,height:760}}),errors=[];
   const start=ids(PROVINCES.filter(q=>['home','dojo1',...P('home').links].includes(q.id)));ok(ids(known())===start,'A new game shows '+ids(known()));
   openMap();wait();let t=drawn();for(const q of PROVINCES)ok(t.includes(q.name)===provKnown(q),(provKnown(q)?'Known province lacks its name: ':'Hidden province shows its name: ')+q.name);
   ok(t.filter(s=>s==='?').length===PROVINCES.length-known().length,'Hidden provinces lack their gray marker');
+  // home is unmistakable: named once, after every other place, at every size it can grow to
+  ok(t.filter(s=>s===P('home').name).length===1&&t[t.length-1]===P('home').name,'Another place is drawn over home');{const tier=homeTier;for(const n of [1,2,3]){homeTier=()=>n;drawMap();ok(_homeEdge.has(mapIcon(nodeKind(P('home')),true,'#3b4a7a',0,true))||n===1,'Home has no outline at size '+n);}homeTier=tier;}
   // gray land is really gray, open land is not
   MAPV.cam.z=1.4;const far=PROVINCES.find(q=>q.boss)||P('kai');mapCenterOn(far);clampMap();drawMap();ok(pixel(far)<14,'Unexplored land still has colour '+pixel(far));mapCenterOn(P('hoshi'));clampMap();drawMap();ok(pixel(P('hoshi'))>20,'Open land is gray '+pixel(P('hoshi')));
   // tapping a hidden province gives nothing away and offers no attack
