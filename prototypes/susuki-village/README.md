@@ -36,6 +36,10 @@ The browser version needs a web server, because it loads a WebAssembly file: `np
 
 To rebuild it, in the build folder: `cargo run --release --example hollow -- --pack examples/hollow/hollow.pack`, then build the `hollow` example for `wasm32-unknown-unknown` and run `wasm-bindgen --target web` (0.2.130) on the result. If the `.wasm` size changes, change `total` in `web/index.html`: it only drives the progress bar.
 
+## Its own site
+
+`web/` is a finished static site called Open Ninja Village, meant for `open-ninja-village.pages.dev` on Cloudflare Pages. It is separate from the game's own site. Settings when the project is connected to this repository: project name `open-ninja-village`, no framework, no build command, output folder `prototypes/susuki-village/web`.
+
 ## Known limits
 
 - **The browser version has not been seen running.** It loads and starts without an error, but the machine it was built on cannot show any WebGPU picture, not even a plain test one.
