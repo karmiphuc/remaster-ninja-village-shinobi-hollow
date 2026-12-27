@@ -11832,8 +11832,8 @@ function finishBattle(res, note) {
     } else {
       const first = st.owner !== 'kage';
       if (first) {
-        const retake = st.retake; if (retake) { delete st.retake; grantRetake(retake, rewards); }
-        st.owner = 'kage'; if (P.type === 'clan') { G.dGrowth = conquestGrowth() + (2 + G.year) / 100; G.wins++; }
+        const retake = st.retake, dark = PROVINCES.filter(q => !provKnown(q)); if (retake) { delete st.retake; grantRetake(retake, rewards); }
+        st.owner = 'kage'; { const n = dark.filter(provKnown).length; if (n) rewards.push(`${icon('deed')} ${n} new province${n > 1 ? 's' : ''} scouted`); } if (P.type === 'clan') { G.dGrowth = conquestGrowth() + (2 + G.year) / 100; G.wins++; }
         warSettle(unlockMsgs);
         { const pn = campaignWin(P); if (pn) rewards.push(`${icon('folk')} ${esc(pn)} keeps the pledge`); }
         if (R.gold) { G.gold += R.gold; rewards.push(`${icon('gold')} +${fmt(R.gold)}`); }
@@ -14614,9 +14614,48 @@ function provAttackable(p) {
   if (st.owner === 'kage') return false;
   return p.links.some(l => G.prov[l].owner === 'kage');
 }
+/* ----- unexplored country -----
+   You know your own provinces and the ones next to them. The rest of Akitsu lies gray and nameless until you take a
+   neighbour. A province once scouted stays known (st.seen), also when the land beside it is lost again. */
+const FOG = { q: .5, r: 74 * MAP_SCALE, road: 30 * MAP_SCALE, time: .9 };
+function provOpen(p) { return p.type === 'camp' || p.type === 'home' || p.type === 'dojo' || G.prov[p.id].owner === 'kage' || provAttackable(p); }
+function provKnown(p) { return provOpen(p) || !!G.prov[p.id].seen; }
+function scoutMap() { // remembers what is known now and returns the provinces that are new since last time
+  const fresh = PROVINCES.filter(p => G.prov[p.id] && !G.prov[p.id].seen && provOpen(p)); fresh.forEach(p => G.prov[p.id].seen = 1); return fresh;
+}
+function fogGray() { // the same map without its colours, made once for each way of holding the screen
+  const k = MAPV.rot ? 'grayR' : 'gray'; if (MAPV[k]) return MAPV[k];
+  const c = gameCanvas(); c.width = Math.round(mapW() * FOG.q); c.height = Math.round(mapH() * FOG.q); const x = c.getContext('2d');
+  x.drawImage(MAPV.rot ? MAPV.artR : MAPV.art, 0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(58,58,66,.62)'; x.fillRect(0, 0, c.width, c.height);
+  return (MAPV[k] = c);
+}
+function drawFog(ctx, ox, oy) {
+  const known = PROVINCES.filter(provKnown), camps = G.camps || [], u = clamp((MAPV.t - (MAPV.freshAt || 0)) / FOG.time, 0, 1), fresh = u < 1 ? MAPV.fresh || [] : [];
+  if (known.length === PROVINCES.length && !fresh.length) return;
+  const key = MAPV.rot + known.map(p => p.id).join() + camps.map(c => c.id).join() + (fresh.length ? u : '');
+  if (MAPV.fogKey !== key) {
+    const g = fogGray(), c = MAPV.fog ||= gameCanvas(), q = FOG.q; if (c.width !== g.width || c.height !== g.height) { c.width = g.width; c.height = g.height; }
+    const x = c.getContext('2d'), grow = p => fresh.includes(p.id) ? 1 - (1 - u) ** 3 : 1;
+    x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); x.drawImage(g, 0, 0); x.globalCompositeOperation = 'destination-out';
+    const hole = (px, py, r) => { if (r < 1) return; const [a, b] = rotW(px, py), G2 = x.createRadialGradient(a * q, b * q, r * q * .55, a * q, b * q, r * q); G2.addColorStop(0, 'rgba(0,0,0,1)'); G2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = G2; x.beginPath(); x.arc(a * q, b * q, r * q, 0, 7); x.fill(); };
+    known.forEach(p => { hole(p.x, p.y, FOG.r * grow(p)); // the roads you can march along are known too
+      if (G.prov[p.id].owner === 'kage') p.links.forEach(id => { const t = siteById(id); if (!t || !provKnown(t)) return; const n = Math.ceil(Math.hypot(t.x - p.x, t.y - p.y) / 22), g2 = grow(t); for (let i = 1; i < n; i++) if (i / n <= g2) hole(lerp(p.x, t.x, i / n), lerp(p.y, t.y, i / n), FOG.road); }); });
+    camps.forEach(c => hole(c.x, c.y, FOG.road * 1.4));
+    x.globalCompositeOperation = 'source-over'; MAPV.fogKey = key;
+  }
+  ctx.drawImage(MAPV.fog, ox, oy, mapW() * MAPV.cam.z, mapH() * MAPV.cam.z);
+}
+function drawUnknown(x, p, sx, sy, z) { // a bare gray marker: somebody lives there, nobody knows who
+  const r = 7 * z; x.fillStyle = 'rgba(30,30,36,.75)'; x.beginPath(); x.arc(sx, sy, r + 1.5, 0, 7); x.fill(); x.fillStyle = '#7d7d84'; x.beginPath(); x.arc(sx, sy, r, 0, 7); x.fill();
+  x.font = `${Math.round(11 * z)}px DotGothic16, monospace`; x.textAlign = 'center'; x.fillStyle = '#d6d6da'; x.fillText('?', sx, sy + 4 * z);
+  if (MAPV.sel === p.id) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(sx, sy, r + 4, 0, 7); x.stroke(); }
+}
 function buildMapArt(rot) { MAPV[rot ? 'artR' : 'art'] = STACK.mapArt(!!rot); }
 function openMap() {
   if (!MAPV.art) buildMapArt();
+  { const fresh = scoutMap(); if (fresh.length) { MAPV.fresh = fresh.map(p => p.id); MAPV.freshAt = MAPV.t; } } // the gray lifts from what the last conquest opened
   MAPV.open = true; $('#map-layer').hidden = false; $('#prov-card').hidden = true; MAPV.sel = null;
   const cv = $('#map-cv'); const r = cv.getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = r.width * dpr; cv.height = r.height * dpr;
   MAPV.dpr = dpr; MAPV.w = r.width; MAPV.h = r.height;
@@ -14666,14 +14705,17 @@ function drawNodeIcon(x, p, sx, sy, z, own, col) {
 }
 function drawMap() {
   if (!MAPV.open) return; MAPV.t += 1 / 60;
+  if (MQ.length && MAPV.t - (MAPV.freshAt || -9) < FOG.time) MAPV.freshAt = MAPV.t; // the gray waits until the reports on top are read
   const cv = $('#map-cv'), x = cv.getContext('2d'), d = MAPV.dpr;
   artTransform(x, d, 0, 0, d, 0, 0); x.imageSmoothingEnabled = false;
-  x.fillStyle = '#30688a'; x.fillRect(0, 0, MAPV.w, MAPV.h);
+  x.fillStyle = PROVINCES.every(provKnown) ? '#30688a' : '#47474d'; x.fillRect(0, 0, MAPV.w, MAPV.h);
   const ox = -MAPV.cam.x * MAPV.cam.z + MAPV.w / 2, oy = -MAPV.cam.y * MAPV.cam.z + MAPV.h / 2; artDraw(x, MAPV.rot ? MAPV.artR : MAPV.art, ox, oy, mapW() * MAPV.cam.z, mapH() * MAPV.cam.z);
   x.imageSmoothingEnabled = true;
+  drawFog(x, ox, oy);
   // nodes
   const z = clamp(MAPV.cam.z, .6, 1.6);
   PROVINCES.forEach(p => {
+    if (!provKnown(p)) { const [ux, uy] = m2s(p.x, p.y); drawUnknown(x, p, ux, uy, z); return; }
     const [sx, sy] = m2s(p.x, p.y), st = G.prov[p.id], own = st.owner === 'kage', C = CLANS[own ? 'kage' : p.clan];
     const att = provAttackable(p), rad = (p.type === 'clan' ? 15 : 12) * z;
     if (att) { const pulse = (Math.sin(MAPV.t * 4) + 1) / 2; x.strokeStyle = `rgba(224,181,74,${.5 + pulse * .5})`; x.lineWidth = 3; x.beginPath(); x.arc(sx, sy, rad + 5 + pulse * 3, 0, 7); x.stroke(); }
@@ -14771,6 +14813,9 @@ function rewardChips(R) {
   return c.map(x => `<span class="chip">${x}</span>`).join('');
 }
 function showProvCard(p) {
+  if (!provKnown(p)) { const el = $('#prov-card'); el.hidden = false;
+    el.innerHTML = `<div class="in lac"><div class="bd paper"><div class="row"><div style="flex:1;min-width:0"><h3>Unknown province</h3><div class="muted">🔒 Take a province next to it to learn who holds it</div></div><button class="x" id="pc-x" aria-label="Close" style="width:34px;height:34px;border:2px solid var(--line);background:var(--verm);color:#fff4dc">✕</button></div></div></div>`;
+    $('#pc-x').onclick = () => { MAPV.sel = null; el.hidden = true; }; return; }
   const st = siteState(p), own = st.owner === 'kage', C = CLANS[p.clan], att = provAttackable(p), mode = siteMode(p);
   const kind = p.type === 'clan' ? (p.capital || p.boss ? 'Siege · walls & gate · no round limit' : 'Castle battle · full army') : p.type === 'dojo' ? `Level ${trainingLevel()} · sparring, no losses` : p.type === 'home' ? 'Your village' : p.type === 'camp' ? (p.mode === 'army' ? 'Field battle · full army' : 'Field battle · small band') + (p.war ? ` · ⚑ takes ${esc(p.near)} in ${Math.max(1, p.expires - monthIdx())} mo` : p.rebel ? ` · ⚑ quell in ${Math.max(1, p.expires - monthIdx())} mo or lose ${esc(p.near)}` : ` · leaves in ${Math.max(1, p.expires - monthIdx())} mo`) : 'Field battle · small band';
   let body = `<div class="row"><img class="px" src="${ICONS['mon_' + (own ? 'kage' : p.clan)]}" alt="" style="width:36px"><div style="flex:1;min-width:0"><h3>${esc(p.name)}</h3><div class="muted">${own && p.type !== 'dojo' ? 'Held by the Kage clan' : esc(C.name)} · ${kind}</div></div><button class="x" id="pc-x" aria-label="Close" style="width:34px;height:34px;border:2px solid var(--line);background:var(--verm);color:#fff4dc">✕</button></div>`;
@@ -14812,7 +14857,7 @@ function tributeTick() {
   if (t > 0) { G.gold += t; yrNote('tribute', t); { const hl = G.buildings.find(b => b.id === 'hall'); floater((hl ? hl.x : 20) * 16 + 24, (hl ? hl.y : 13) * 16 - 10, '+' + t + ' tribute', 'gold', '#f2d27a'); } }
 }
 const _monthTick = monthTick;
-monthTick = function () { tributeTick(); _monthTick(); rebelTick(); warTick(); campTick(); };
+monthTick = function () { scoutMap(); tributeTick(); _monthTick(); rebelTick(); warTick(); campTick(); };
 
 /* ---------- rebellion: a held province sometimes rises; crush it in time or lose it ---------- */
 const REBEL_MONTHS = 2;
@@ -15154,6 +15199,7 @@ function afterLoad() {
   assignHomes(); // Legacy Shophouse residents move into free house beds, or use the existing Clan Hall fallback.
   // the campaign map grew to all of Akitsu: add the new provinces, drop camps drawn on the old sheet
   PROVINCES.forEach(p => { if (!G.prov[p.id]) G.prov[p.id] = { owner: p.clan, power: p.power || 0 }; });
+  if (!PROVINCES.some(p => G.prov[p.id].seen)) scoutMap(); // new games, and saves from before the map had unexplored country
   if ((G.campV || 1) < 2) { G.campV = 2; G.camps = []; G.campSeeded = 0; }
   if (!G.camps) G.camps = []; if (G.allHands === undefined) G.allHands = true; if (!G.campSeeded) { G.campSeeded = 1; if (!G.camps.length) spawnCamp(true); }
   migrateRebellions(); migrateTraining();
