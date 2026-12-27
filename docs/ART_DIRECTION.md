@@ -4,6 +4,18 @@ This guide records the player's correction to the Lumber Yard, Iron Mine and Por
 
 The rules here apply to village structures and their fixed props. Character portraits, equipment and battle rigs have their own established rendering systems; do not reduce their detail to match building pixels.
 
+## Stack art (current direction)
+
+The owner asked for the village, world maps, battlefields and battle characters to be redrawn in the look of the Susuki village prototype. Where this section disagrees with the older sections below, this one wins; the older rules still govern silhouettes, footprints, props and readability.
+
+- Sources are `tools/remaster/*.js`. `node tools/build-remaster.cjs` puts them into `index.html` between the `STACK ART` marks as `STACK`. Never edit the built block by hand.
+- **One density everywhere:** three fine pixels to one game pixel (`FINE=3`), for buildings, ground, people, horses, animals, castles and scenery. Canvases keep their game-pixel size and carry the fine picture in `.detail`; draw them with `artDraw`. Do not add a village structure on the old `PB` grid.
+- Buildings are stacks of flat slices baked once from the south, light from the upper left, with a dark outline and a soft line where one part stands before another. Plots, anchors and entrances are unchanged.
+- People: the old rig (`footSoldierFrame`, `riderFrame`, `reactionHumanFrame`, `artPaintVillage`) still places every hand, head and weapon. `STACK.head`, `torso`, `armLimb`, `legs`, `horse` and `beast` draw the parts as lit solids turned three-quarters. New poses therefore need no new art. Heads and bodies are cached and shared: treat them as read only.
+- The village ground is painted over several frames, visible part first (`RT.groundDirty` stays true until it is finished). Spring and summer share one ground.
+- Look before handing off: `node tools/preview-remaster.cjs OUT_DIR` (village, buildings, maps, both battle modes) and `node tools/preview-people.cjs OUT.png index.html 6` (troops, poses, armour, hats, mounts, animals).
+- Model helpers come from Susuki (MIT, Baylel Games). The licence text is kept in the built block and in `prototypes/susuki-village/SUSUKI-LICENSE.txt`.
+
 ## Reference family
 
 Use the Workshop, Storehouse (`kura`), Smithy, Ton'ya, Thatched Hut and Longhouse as the built reference family, together with the existing fields, trees and rock deposits for outdoor sites. Compare proposed assets at the **same village zoom**, side by side. A detailed asset can look attractive in isolation and still be wrong for this game.

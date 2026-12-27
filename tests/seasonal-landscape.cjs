@@ -15,7 +15,7 @@ const root=path.resolve(__dirname,'..');
    place('hall',15,10,true);place('pine',11,10,true);place('sakura',13,10,true);place('pond',19,10,true);place('paddy',10,15,true);place('teien',22,15,true);place('fujidana',15,15,true);
    for(let x=7;x<28;x++){G.roads[idx(x,13)]=1;G.roads[idx(x,14)]=2;}for(let y=8;y<12;y++)for(let x=23;x<27;x++)G.tiles[idx(x,y)]='water';
    invalidateRoadTraffic();refreshBoosts();VIEW.cx=17*16;VIEW.cy=14*16;
-   const tileHashes=[];for(let s=0;s<4;s++){G.month=1+s*3;updateVillageWeather(0);drawVillage();tileHashes.push(hash(RT.ground));ok(RT.groundSeason===s,'Wrong ground season');}
+   const tileHashes=[];for(let s=0;s<4;s++){G.month=1+s*3;updateVillageWeather(0);do drawVillage();while(RT.groundDirty);tileHashes.push(hash(RT.ground.detail||RT.ground));ok(RT.groundSeason===s,'Wrong ground season');}
    ok(tileHashes[0]===tileHashes[1]&&tileHashes[0]!==tileHashes[2]&&tileHashes[2]!==tileHashes[3],'Ground palette changes missing');
    ok(SEASON_ART.tiles[0].grass0===TILES.grass0&&SEASON_ART.tiles[1].grass0===TILES.grass0,'Spring/summer terrain changed');
    ok(hash(SEASON_ART.roads[3].road15_0)!==hash(SEASON_ART.roads[0].road15_0),'Winter road not washed out');
@@ -23,7 +23,7 @@ const root=path.resolve(__dirname,'..');
    ok(hash(seasonalNatureSprite('pine',0,3).cv)!==hash(seasonalNatureSprite('sakura',0,3).cv),'Bare sakura not distinct');
    ok(hash(seasonalNatureSprite('sakura',0,0).cv)!==hash(seasonalNatureSprite('sakura',0,1).cv),'Summer sakura still flowering');
    ok(hash(seasonalNatureSprite('pond',0,3).cv)!==hash(seasonalNatureSprite('pond',0,0).cv),'Pond did not freeze');
-   const ice=hash(RT.ground);RT.t+=10;drawVillage();ok(hash(RT.ground)===ice,'Winter ice animated');
+   const ice=hash(RT.ground.detail||RT.ground);RT.t+=10;drawVillage();ok(hash(RT.ground.detail||RT.ground)===ice,'Winter ice animated');
    ok(canPlace('hut',23,8)&&roadBrushPlan(23,8,'road').why,'Ice became buildable or a path');
    const roads=JSON.stringify(G.roads),terrain=JSON.stringify(G.tiles),bmap=JSON.stringify(G.bmap),assets=SEASON_ART.canvases,memStart=perfMemory().mb;
    const before=JSON.stringify(G);const create=document.createElement;let canvases=0;
