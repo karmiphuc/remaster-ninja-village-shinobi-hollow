@@ -103,6 +103,8 @@ Porter assignments flag **Swift Feet**, **Tireless**, and **Move +50% or more**;
   - Its spoils are rolled afresh: 1–2 pieces of gear, and often a commander or worker (one of the uprising's captives when it held any). The map card shows them.
   - The province's one-time rewards (deeds, unlocks, buildings, its named item and recruit) are not granted again.
 
+- **Clan offensives:** after two castle victories, neighbouring clans sometimes march to take a province, with three months of warning. Beat the host, strike the castle it left, buy a truce, or lose the province. Turn it off under **Village → Options → Rival attacks**. See [rules, sizes and ninjutsu weights](docs/clan-offensives.md).
+
 ## Battles: formation tactics and ninjutsu
 
 Battles are prepared, not micromanaged. Everything is set in the **Army** screen, and once you press *Attack!* the rounds play out without pausing. *Retreat* and speed stay on the battle bar, and a retreat takes effect at the end of the current round.
