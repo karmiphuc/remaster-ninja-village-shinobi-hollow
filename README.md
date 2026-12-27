@@ -104,6 +104,7 @@ Porter assignments flag **Swift Feet**, **Tireless**, and **Move +50% or more**;
   - The province's one-time rewards (deeds, unlocks, buildings, its named item and recruit) are not granted again.
 
 - **Clan offensives:** after two castle victories, neighbouring clans sometimes march to take a province, with three months of warning. Beat the host, strike the castle it left, buy a truce, or lose the province. Turn it off under **Village → Options → Rival attacks**. See [rules, sizes and ninjutsu weights](docs/clan-offensives.md).
+- **Unexplored map:** the campaign map starts gray and nameless. You see your own provinces and the ones next to them; each conquest reveals its neighbours, and what you have scouted stays known.
 
 ## Battles: formation tactics and ninjutsu
 
