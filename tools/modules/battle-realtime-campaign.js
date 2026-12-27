@@ -27,7 +27,7 @@ function rtDeploymentHTML(){if(!rtBattleChosen())return '<p class="note" style="
  return `<div class="rt-deploy"><b>Real-time field combat</b><span class="muted"> · ${BT.siege?'Classic wall siege, then real-time after the breach.':'Continuous attacks, physical projectiles and cavalry orders.'}</span><div class="row wrap">${['inf','gun','arc','cav'].filter(t=>BT.A[0].groups.some(g=>g.type===t)).map(t=>`<label>${icon('u_'+t)} ${UNITS[t].name} <select data-rt-deploy="${t}" aria-label="${UNITS[t].name} stance">${Object.keys(GrandCombat.stances[t]).map(k=>`<option value="${k}"${G.battleStances?.[t]===k?' selected':''}>${GrandCombat.stances[t][k].name}</option>`).join('')}</select></label>`).join('')}</div><small class="muted">Army tactics, commander skills, Ki and cinematic duels still apply. Shape and cavalry targets can be changed on the field.</small></div>`;
 }
 function rtBindDeployment(){for(const el of $$('[data-rt-deploy]'))el.onchange=()=>{(G.battleStances||={})[el.dataset.rtDeploy]=el.value;};}
-function rtNormalizeStyle(s,g,side,cache){if(cache.has(s))return cache.get(s);const k=s.sprs,r=reactionRecipe(s,g),faces={},frames={idle:k.idle[0],idle2:k.idle[1]||k.idle[0],runA:k.run?.[0]||k.idle[0],runB:k.run?.[2]||k.run?.[1]||k.idle[0],wind:k.wind||k.atk,aim:k.aim||k.idle[0],atk:k.atk||k.idle[0],follow:k.follow||k.atk,recover:k.recover||k.idle[0],reload:k.reload||k.recover||k.idle[0],brace:k.brace||k.wind||k.idle[0],cheer:k.cheer||k.idle[0]};
+function rtNormalizeStyle(s,g,side,cache){if(cache.has(s))return cache.get(s);const k=s.sprs,r=reactionRecipe(s,g),faces={},frames={idle:k.idle[0],idle2:k.idle[1]||k.idle[0],runA:k.run?.[0]||k.idle[0],runB:k.run?.[2]||k.run?.[1]||k.idle[0],wind:k.wind||k.atk,aim:k.aim||k.idle[0],atk:k.atk||k.idle[0],follow:k.follow||k.atk,recover:k.recover||k.idle[0],reload:k.reload||k.recover||k.idle[0],brace:k.brace||k.wind||k.idle[0],cheer:k.cheer||k.idle[0],hurt:k.hurt||k.idle[0]};
  if(r){const sample={...s,fate:{kind:'death',recipe:r},droppedHat:false};for(const key of ['stagger','kneel','rest','panic']){frames[key]=reactionFrame(sample,g,key);faces[key]=1;}sample.fate.kind='rout';for(const key of ['runA','runB']){frames['flee'+key]=reactionFrame(sample,g,key);faces['flee'+key]=1;}}
  else{frames.stagger=k.hurt||k.idle[0];frames.kneel=frames.rest=k.fall||k.hurt||k.idle[0];frames.panic=frames.stagger;frames.fleerunA=frames.runA;frames.fleerunB=frames.runB;}
  const weapon=r?.L.gear?.w||s.look?.gear?.w||s.artKit?.w,meta=ITEMS[weapon];
@@ -114,7 +114,7 @@ function rtUpdateExtras(dt){const R=BT.rt,t=R.model.time;for(const f of R.model.
   }
   tx=clamp(tx,45,1355);ty=clamp(ty,70,950);if(!m.positioned){m.x=m.hq?tx:f.x+f.face*8;m.y=ty;m.positioned=true;}
   const dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy),step=(m.hq?60:Math.max(owner?100:65,f.speed+(m.vanguard?45:15)))*dt;
-  m.moving=d>.7&&step>0;if(d>0&&step>0){m.x+=dx/d*Math.min(d,step);m.y+=dy/d*Math.min(d,step);}m.face=m.chargeTarget?.alive&&m.vanguard?(m.chargeTarget.x>=m.x?1:-1):f.face;
+  m.moving=d>.7&&step>0;if(d>0&&step>0){m.x+=dx/d*Math.min(d,step);m.y+=dy/d*Math.min(d,step);}m.face=m.chargeTarget?.alive&&m.vanguard?(m.chargeTarget.x>=m.x?1:-1):owner?owner.face:f.look||f.face;
   m.pendingAt=0;m.actionAt=f.lastStrikeAt;m.shotAt=(f.type==='arc'||f.type==='gun')&&f.fired>0?f.lastShotAt:-100;m.aimUntil=0;
   rtMapSource(m);
  }

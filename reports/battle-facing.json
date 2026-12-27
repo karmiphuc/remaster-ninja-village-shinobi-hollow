@@ -1,0 +1,28 @@
+{
+  "classic": {
+    "fight": [
+      867,
+      0
+    ],
+    "steps": 96
+  },
+  "realtime": [
+    {
+      "view": "2.5D",
+      "hero": 0.22,
+      "men": 0.48,
+      "regroup": 0,
+      "samples": 47057,
+      "spins": 2
+    },
+    {
+      "view": "Isometric",
+      "hero": 0.25,
+      "men": 0.21,
+      "regroup": 0,
+      "samples": 47665,
+      "spins": 2
+    }
+  ],
+  "checks": 14
+}
