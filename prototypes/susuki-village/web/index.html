@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Shinobi Hollow in Susuki</title>
-<meta name="claude:search" content="A walkable pixel-art Japanese village, Shinobi Hollow, drawn with the Susuki sprite-stack engine. Walk past a clan keep, forge, teahouses, rice paddies and a red bridge while day turns to lantern-lit night, and turn the camera around it. A prototype village scene.">
+<html lang="en"><head><meta charset="utf-8"><title>Open Ninja Village</title>
+<meta name="claude:search" content="Open Ninja Village is a walkable pixel-art Japanese village, drawn with the Susuki sprite-stack engine. Walk past a clan keep, forge, teahouses, rice paddies and a red bridge while day turns to lantern-lit night, and turn the camera around it. A prototype village scene.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 html,body{margin:0;height:100%;background:#14121f;color:#efe6d2;overflow:hidden;font:16px/1.5 system-ui,sans-serif}
@@ -13,9 +13,9 @@ h1{font:600 clamp(32px,6vw,52px)/1.05 Georgia,serif;margin:0 0 8px}
 #keys{position:fixed;left:12px;bottom:10px;font-size:14px;text-shadow:0 1px 2px #000,0 0 6px #000;pointer-events:none}
 [hidden]{display:none!important}
 </style></head><body>
-<canvas id="game" tabindex="0" aria-label="Shinobi Hollow village"></canvas>
+<canvas id="game" tabindex="0" aria-label="Open Ninja Village"></canvas>
 <video id="film" src="tour.mp4" autoplay muted loop playsinline></video>
-<div id="load"><h1>Shinobi Hollow</h1><div id="what">Loading the village</div><div id="bar"><div id="fill"></div></div></div>
+<div id="load"><h1>Open Ninja Village</h1><div id="what">Loading the village</div><div id="bar"><div id="fill"></div></div></div>
 <div id="keys" hidden>WASD or arrows walk · Shift runs · Q / E turn the camera · T / G tilt · 1–4 zoom</div>
 <div id="status" hidden></div>
 <script type="module">
@@ -24,7 +24,7 @@ try{
   const {gpuProblem}=await import('./gpu.js'),bad=await gpuProblem();
   if(bad)fail(bad);else{
     const r=await fetch('./hollow_bg.wasm');if(!r.ok)throw Error('The game file did not download ('+r.status+').');
-    const parts=[],rd=r.body.getReader();let got=0;const total=7586430;
+    const parts=[],rd=r.body.getReader();let got=0;const total=7589101;
     for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('fill').style.width=Math.min(100,got/total*100)+'%'}
     const bytes=new Uint8Array(await new Blob(parts).arrayBuffer());$('what').textContent='Lighting the lanterns';
     const {default:init}=await import('./hollow.js');
