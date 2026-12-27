@@ -1147,7 +1147,7 @@ const SKILLS = {
   marksman: { name: 'Eagle Eye',     desc: 'Ranged squad +8% damage per level.' },
   cavmaster:{ name: 'Horse Lord',    desc: 'Cavalry charge +10% per level; breaks lines more easily.' },
   duelist:  { name: 'Kenjutsu',      desc: 'Duel power +3 per level.' },
-  laststand:{ name: 'Last Stand',    desc: 'Strengthens cohesion under losses. Below half strength: ATK +4% per level (max +16%), within the Last Stand attack cap of +24%.' },
+  laststand:{ name: 'Last Stand',    desc: 'Strengthens cohesion under losses. Below half strength: ATK +8% per level (max +24%), within the Last Stand attack cap of +32%.' },
   siegecraft:{ name: 'Siegecraft',   desc: 'Ram +25% per level; walls hurt the army less.' },
   counter:  { name: 'Countershot',   desc: 'Fire on charging foes +30% per level.' },
   quartermaster:{ name: 'Quartermaster', desc: 'Army upkeep −8% and wounded return +5% per level.' },
@@ -1212,7 +1212,7 @@ const ITEMS = {
   fusetake: { name: 'Fusetake Bow',    slot: 'weapon', for: ['arc'], mrk: 11, cost: 520, tier: 2, res: { wood: 8 }, desc: 'Bamboo laminated onto wood. Flatter shots, longer reach.' },
   higo:     { name: 'Higo Bow',        slot: 'weapon', for: ['arc'], mrk: 14, cost: 900, tier: 3, res: { wood: 12, silk: 4 }, desc: 'Master-crafted bow. Pierces bullet wards.' },
   shihodake:{ name: 'Shihōdake Bow',   slot: 'weapon', for: ['arc'], mrk: 18, cost: 1600, tier: 4, res: { wood: 14, silk: 6 }, desc: 'Four-sided bamboo core. The finest bow an armory can make.' },
-  tanegashima:{ name: 'Matchlock',     slot: 'weapon', for: ['gun'], mrk: 7, cost: 380, tier: 1, res: { ore: 4, wood: 2 }, desc: 'The first firearm from the port: research it, then forge one. Lets a villager command Gunners.' },
+  tanegashima:{ name: 'Matchlock',     slot: 'weapon', for: ['gun'], mrk: 7, cost: 260, tier: 1, res: { ore: 4, wood: 2 }, desc: 'The first firearm from the port: research it, then forge one. Lets a villager command Gunners.' },
   sakaizutsu:{ name: 'Sakai Matchlock', slot: 'weapon', for: ['gun'], mrk: 9, cost: 300, tier: 1, res: { ore: 4, wood: 2 }, desc: 'Port-forged barrel. Fewer misfires in the rain.' },
   ozutsu:   { name: 'Long Matchlock',  slot: 'weapon', for: ['gun'], mrk: 12, cost: 600, tier: 2, res: { ore: 8, wood: 4 }, desc: 'Heavier barrel, longer reach.' },
   samurai:  { name: 'Samurai-zutsu',   slot: 'weapon', for: ['gun'], mrk: 16, def: 2, cost: 1200, tier: 3, res: { ore: 12, wood: 4 }, desc: 'Heavy-bore officer\'s gun with an iron-shod stock.' },
@@ -1383,11 +1383,13 @@ const RESEARCH = [
 
 /* ---------- Ninjutsu ---------- */
 const JUTSU = {
-  smoke: { name: 'Smoke Veil',   jp: '煙', ki: 1, desc: 'Enemy gunners and archers lose 60% damage this round.' },
-  fire:  { name: 'Fire Scroll',  jp: '火', ki: 2, desc: 'Burn the enemy rear: heavy damage to their gunners and archers.' },
-  clone: { name: 'Shadow Clones',jp: '影', ki: 2, desc: 'Your squads strike as if 40% larger this round.' },
-  wind:  { name: 'Wind Blade',   jp: '風', ki: 1, desc: 'A gust cuts through the enemy front: damage to infantry and cavalry.' },
+  smoke: { name: 'Smoke Veil',   jp: '煙', ki: 1, desc: 'Enemy gunners and archers deal 30% less damage this round.' },
+  fire:  { name: 'Fire Scroll',  jp: '火', ki: 2, desc: 'Burn the enemy rear: 22% of their gunners and archers fall.' },
+  clone: { name: 'Shadow Clones',jp: '影', ki: 2, desc: 'Your squads strike as if 50% larger this round.' },
+  wind:  { name: 'Wind Blade',   jp: '風', ki: 1, desc: 'A gust cuts through the enemy front: 12% of their infantry and cavalry fall.' },
 };
+// how hard each scroll bites: a 2-Ki scroll must be worth about twice a 1-Ki one
+const JUTSU_K = { smoke: .7, fire: .22, wind: .12, clone: 1.5 };
 // each tactic beats one other: Shield Wall blunts a Charge, a Charge overruns a Volley Line, volleys pick apart a Shield Wall
 const COUNTER = { wall: 'charge', charge: 'volley', volley: 'wall' };
 // Tactic families. The enemy still forms one of these army-wide; each of the player's formations takes its own
@@ -9558,7 +9560,7 @@ function renderMenu(body, tab) {
       <p><b>2 · Boost.</b> Scenery near shops and fields raises output. Some layouts trigger combos.</p>
       <p><b>3 · Muster.</b> Hire troops in the Army panel and put villagers in charge of each unit type. Equip them in the Armory.</p>
       <p><b>4 · Conquer.</b> Open the Campaign map and attack neighbouring provinces. Battles last until an army has no combat-capable troops or you retreat. Casualties may fall or flee. Beyond the opening rounds, bounded offensive pressure increases; weakened formations fight desperate last stands. Set each formation's orders and your ninjutsu in the Army screen; the battle then plays out on its own. Wins bring gold, land deeds, new buildings, unit types and allies.</p>
-      <p><b>5 · Unify.</b> Take the Iron Keep before the end of Year ${G.endYear || 25}. Every clan you beat makes the rest a little stronger, so do not dawdle.</p>
+      <p><b>5 · Unify.</b> Take the Iron Keep before the end of Year ${G.endYear || 25}. Every clan you beat makes the rest a little stronger, so do not dawdle. After two castles, neighbouring clans march on your provinces: meet their host, strike the castle it left, or pay for a truce.</p>
       <p>Tips: drag to pan, pinch or scroll to zoom. Tap villagers and buildings to inspect them.</p></div>`));
   } else {
     const r = h(`<div class="row wrap"><button class="btn" id="o-mus">Music: ${Sound.musicOn ? 'On' : 'Off'}</button><button class="btn" id="o-sfx">Sound: ${Sound.sfxOn ? 'On' : 'Off'}</button><button class="btn ${autoDuelOn()?'gold':'ghost'}" id="o-autoduel" aria-pressed="${autoDuelOn()}"${tipAttr('Off: challenges pause for you to choose champions or refuse. On: Auto Battle accepts challenges and picks champions. Manual battles always ask.')}>Auto Duel: ${autoDuelOn()?'On':'Off'}</button><button class="btn ${battleModeOf()==='realtime'?'gold':'ghost'}" id="o-battle-mode" aria-pressed="${battleModeOf()==='realtime'}"${tipAttr('Choose before battle. Classic: the current staged combat. Real-time: continuous field combat, formations and cavalry targets. Siege walls and cinematic duels retain their current rules.')}>Battle: ${battleModeOf()==='realtime'?'Real-time':'Classic'}</button><span class="dens"${tipAttr('Battle density: how many soldiers stand for each formation on the battlefield. Troop numbers and results are the same at every setting; Epic draws the most.')}>Classic density ${Object.keys(DENSITY).map(k => `<button class="btn ${densityKey() === k ? 'gold' : 'ghost'}" data-dens="${k}">${DENSITY[k].name} <small>${DENSITY[k].n}</small></button>`).join('')}</span><button class="btn gold" id="o-save">Save now</button><button class="btn red" id="o-new">New game</button></div>`);
@@ -9568,6 +9570,8 @@ function renderMenu(body, tab) {
     $('#o-battle-mode',r).onclick=()=>{G.battleMode=battleModeOf()==='classic'?'realtime':'classic';Sound.play('tap');refreshSheet();};
     const shake=h(`<button class="btn ghost" id="o-battle-shake"${tipAttr('Battle camera shake. Low is restrained; Off keeps the camera steady. This changes presentation only.')}>Battle shake: ${battleShakeKey()==='off'?'Off':battleShakeKey()==='full'?'Full':'Low'}</button>`);r.insertBefore(shake,$('#o-save',r));
     shake.onclick=()=>{G.battleShake={off:'low',low:'full',full:'off'}[battleShakeKey()];Sound.play('tap');refreshSheet();};
+    const war=h(`<button class="btn ${warOn()?'gold':'ghost'}" id="o-rival-war" aria-pressed="${warOn()}"${tipAttr('On: neighbouring clans sometimes march to take a province from you, with three months of warning. Off: only uprisings threaten your land.')}>Rival attacks: ${warOn()?'On':'Off'}</button>`);r.insertBefore(war,$('#o-save',r));
+    war.onclick=()=>{G.rivalWar=!warOn();if(!warOn()){const c=warHost();if(c)warRemove(c);}Sound.play('tap');refreshSheet();};
     $('#o-autoduel',r).onclick=()=>{G.autoDuel=!autoDuelOn();Sound.play('tap');refreshSheet();};
     r.querySelectorAll('[data-dens]').forEach(b => b.onclick = () => { setDensity(b.dataset.dens); Sound.play('tap'); toast(`Battle density: ${DENSITY[b.dataset.dens].name} (${DENSITY[b.dataset.dens].n} per formation), from the next battle.`); refreshSheet(); });
     $('#o-save', r).onclick = () => { toast(saveGame() ? 'Saved.' : 'Saving is not available in this browser.'); };
@@ -11245,8 +11249,8 @@ function officerName(clan, i) { const off = [...clan].reduce((n, ch) => n + ch.c
 function siteById(id) { return PROVINCES.find(p => p.id === id) || (G.camps || []).find(c => c.id === id); }
 function siteState(P) { return G.prov[P.id] || P; }
 function sitePowerScale(P){
-  if(P.type==='clan')return diffScale()*siteBoost(P)*(P.capital&&!P.boss?SIEGE_MUL:1);
-  return P.rebel||P.type==='dojo'||P.type==='home'?1:fieldScale();
+  if(P.type==='clan')return diffScale()*siteBoost(P)*(P.capital&&!P.boss?SIEGE_MUL:1)*(warThin(P)?WAR.thin:1);
+  return P.rebel||P.war||P.type==='dojo'||P.type==='home'?1:fieldScale();
 }
 // every site on the map is fought with the army; only hunts and outlaw-held village plots are villager skirmishes
 function siteMode(P) { return P.type === 'land' || P.type === 'hunt' ? 'skirmish' : 'army'; }
@@ -11296,7 +11300,7 @@ function enemyArmy(site) {
     A.groups.forEach(g => g.troops = Math.max(5, Math.round(g.troops / (1 + 1.3 * persShare(g))))); // their officers' own blows count toward the clan's strength
     if (P0.boss) A.groups.forEach(g => g.troops = 750); // the Iron Keep: 750 of every arm, as the old shogunate fielded
     else if (P0.capital && P0.type === 'clan') { const fl = Math.round(SIEGE_FLOOR * diffScale() * siteBoost(P0)); A.groups.forEach(g => { if (g.type !== 'gun') g.troops = Math.max(g.troops, fl); }); }
-    else if (P0.type !== 'clan' && P0.type !== 'dojo' && !P0.rebel) { // bandits, pirates, rōnin and roaming bands: a small field force of 40–60
+    else if (P0.type !== 'clan' && P0.type !== 'dojo' && !P0.rebel && !P0.war) { // bandits, pirates, rōnin and roaming bands: a small field force of 40–60
       const want = 40 + ((hash2(P0.x | 0, (P0.y | 0) + (P0.expires || 0)) * 21) | 0), tot = A.groups.reduce((n, g) => n + g.troops, 0) || 1;
       A.groups.forEach(g => g.troops = Math.max(4, Math.round(g.troops * want / tot))); }
     A.strat = clan === 'kurogane' ? 3 : clan === 'tora' ? 2 : tier >= 2.2 ? 1 : 0;
@@ -11305,7 +11309,7 @@ function enemyArmy(site) {
   // Uprisings already store their grown local budget in power: do not grow them a second time.
   // Roaming camps keep their existing spawn-time gear/reward budget; growth changes combat strength only.
   // Lawless Coasts stacks once with field growth; neither effect changes spoils or castle garrisons.
-  const raid = P0.type === 'camp' && !P0.rebel ? boonOf('raid') : 1;
+  const raid = P0.type === 'camp' && !P0.rebel && !P0.war ? boonOf('raid') : 1;
   const growth = (P0.type !== 'clan' ? sitePowerScale(P0) : 1) * raid;
   if (growth !== 1) { const p0 = armyPower(A), grow = m => A.groups.forEach(g => { if (skirm) { const k = Math.sqrt(m); g.troops *= k; g.atkMul *= k; } else g.troops *= m; });
     // officers' own blows don't grow with their men, so correct toward the rolled multiple of the army's power
@@ -11335,9 +11339,9 @@ function updateCohesion(g,announce=false){
     value=clamp(.22+.78*Math.sqrt(ratio)-lost*.14-stress+resilience*(1-ratio),.08,1);
   let stage=ratio<=.12?3:ratio<=.3||value<.39?2:ratio<=.65||value<.68?1:0;
   if(!(g.troops>0))stage=3;
-  const risk=stage===3?.24:stage===2?.075:0,skill=ratio<.5?Math.min(.16,best('laststand')*.04):0;
+  const risk=stage===3?.24:stage===2?.075:0,skill=ratio<.5?Math.min(.24,best('laststand')*.08):0;
   const c=g.coh={troops:g.troops,ratio,value,resilience,stress,stage,
-    attack:clamp(1-(1-value)*.22+risk+skill,.8,1.24),
+    attack:clamp(1-(1-value)*.22+risk+skill,.8,1.32),
     defense:clamp(1-(1-value)*.10-risk*.85,.68,1),
     counter:clamp(1+(stage===3?.35:stage===2?.15:0)+Math.min(.15,best('counter')*.025),1,1.5)};
   if(!BT?.headless&&announce&&prior&&stage!==prior.stage&&g.troops>0&&BT?.labels){const p=gCenter(g),S=COHESION_STAGES[stage];
@@ -11518,8 +11522,8 @@ function resolvePhase(phase, A, D, ctx) {
     let dmg = (fightingStrength(g) + rq) * UNITS[phase].atk * g.atkMul * (ranged ? tacA.rng : tacA.mel) * rnd(.88, 1.12) * 0.26;
     dmg*=battleAttack(g);
     dmg *= 1 + (A.strat * .05) + g.mods.attackup * .1 + (phase === 'inf' ? g.mods.chain * .03 : 0) + (ranged ? g.mods.rapid * .03 : 0) + (A.beast && A.beast[phase] || 0);
-    if (ctx.jutsu[A.side] === 'clone') dmg *= 1.4;
-    if (ctx.jutsu[D.side] === 'smoke' && ranged) dmg *= 0.4;
+    if (ctx.jutsu[A.side] === 'clone') dmg *= JUTSU_K.clone;
+    if (ctx.jutsu[D.side] === 'smoke' && ranged) dmg *= JUTSU_K.smoke;
     if (ranged) dmg *= 1 + (g.mods.marksman || 0) * .08; // Last Stand is bounded by cohesionState
     dmg *= tateAtk(g); // Wooden Tate: firing past the shields
     if (phase === 'cav') { dmg *= 1 + (g.mods.cavmaster || 0) * .1; const infD = alive(D, 'inf').reduce((n, x) => n + left.get(x), 0); if (g.troops > infD * (1.5 - (g.mods.cavmaster || 0) * .12)) dmg *= 1.35; }
@@ -11708,7 +11712,7 @@ function castJutsu(side, j) {
   Sound.play(j === 'fire' ? 'fire' : 'smoke');
   if(BT.headless){autoJutsuEffect(side,j);return;}
   if (j === 'fire' || j === 'wind') { const types = j === 'fire' ? ['gun', 'arc'] : ['inf', 'cav']; const tg = D.groups.filter(g => types.includes(g.type) && g.troops > 0);
-    tg.forEach(g => { const kills = Math.min(g.troops, (j === 'fire' ? .16 : .1) * g.troops + 3); g.troops -= kills; addNum(g, kills); syncSprites(g, j === 'fire' ? 'burn' : 'knock'); BT.hudDirty = true; const c = gCenter(g); for (let i = 0; i < 40; i++) BT.fx.push({ k: j === 'fire' ? 'flame' : 'wslash', x: c.x + rnd(-24, 24), y: rnd(BT.fy0 + 5, BT.fy1 - 5), vx: j === 'wind' ? 80 * dir : rnd(-5, 5), vy: j === 'fire' ? rnd(-30, -10) : 0, t: rnd(.6, 1.2), t0: 1 }); });
+    tg.forEach(g => { const kills = Math.min(g.troops, JUTSU_K[j] * g.troops + 3); g.troops -= kills; addNum(g, kills); syncSprites(g, j === 'fire' ? 'burn' : 'knock'); BT.hudDirty = true; const c = gCenter(g); for (let i = 0; i < 40; i++) BT.fx.push({ k: j === 'fire' ? 'flame' : 'wslash', x: c.x + rnd(-24, 24), y: rnd(BT.fy0 + 5, BT.fy1 - 5), vx: j === 'wind' ? 80 * dir : rnd(-5, 5), vy: j === 'fire' ? rnd(-30, -10) : 0, t: rnd(.6, 1.2), t0: 1 }); });
     BT.shake = .5; BT.flash = .2; BT.flashCol = j === 'fire' ? '255,160,80' : '220,240,255'; }
   if (j === 'smoke') for (let i = 0; i < 40; i++) BT.fx.push({ k: 'bigsmoke', x: BT.cx + dir * rnd(30, 150), y: rnd(BT.fy0, BT.fy1), vx: rnd(-4, 4), vy: rnd(-3, 0), t: rnd(2.5, 4), t0: 4, r: rnd(5, 10) });
   if (j === 'clone') BT.clones = side === 0 ? 3.2 : BT.clones;
@@ -11822,6 +11826,7 @@ function finishBattle(res, note) {
       if(P.rebel)ensureRebelWorker(R);
       (R.recruits||[]).forEach((id,i)=>{if(vById(id))return;if(P.rebel)releaseRecruit(id); rewards.push(`${icon('folk')} ${vData(id).name} freed · joins`); setTimeout(() => offerHire(id, 'rebel', 'A captive joins you'), 60 + i * 30); });
       if (P.rebel) { const RP = PROVINCES.find(p => p.id === P.rebel); if (RP) unlockMsgs.push(`<b>${esc(RP.name)}</b> is pacified. The rebels' arms are yours.`); }
+      if (P.war) warBeaten(P, unlockMsgs);
       if (R.recruit && !vById(R.recruit)) { const fee = hireFee(R.recruit, 'captive'); rewards.push(`${icon('folk')} ${vData(R.recruit).name} ${fee ? `offers service · ${fmt(fee)}G` : 'joins'}`); setTimeout(() => offerHire(R.recruit, 'captive', 'A captive offers service'), 50); }
       G.camps = G.camps.filter(c => c.id !== P.id); G.campWins = (G.campWins || 0) + 1;
     } else {
@@ -11829,6 +11834,7 @@ function finishBattle(res, note) {
       if (first) {
         const retake = st.retake; if (retake) { delete st.retake; grantRetake(retake, rewards); }
         st.owner = 'kage'; if (P.type === 'clan') { G.dGrowth = conquestGrowth() + (2 + G.year) / 100; G.wins++; }
+        warSettle(unlockMsgs);
         { const pn = campaignWin(P); if (pn) rewards.push(`${icon('folk')} ${esc(pn)} keeps the pledge`); }
         if (R.gold) { G.gold += R.gold; rewards.push(`${icon('gold')} +${fmt(R.gold)}`); }
         if (R.tate && !G.tateOn) { G.tateOn = true; rewards.push(`${tateIcon()} Wooden Tate`); unlockMsgs.push(`Their carpenters' pattern is yours: <b>Wooden Tate</b> can now be bought for your Gunners (Army → Gunners → Defensive Support).`); }
@@ -11843,7 +11849,8 @@ function finishBattle(res, note) {
         if (P.boss) { G.ended = true; setTimeout(() => showEnding(true), 400); }
       } else { const g = Math.round((st.power || 100) * .6); G.gold += g; rewards.push(`${icon('gold')} +${fmt(g)}`); }
     }
-  } else if (res === 'lose' && P.type !== 'dojo') st.power = Math.round(st.power * 1.04);
+  } else if (P.war) P.power = Math.max(40, Math.round(P.power * clamp(c1 / Math.max(1, BT.A[1].start), .35, 1))); // their losses stay lost
+  else if (res === 'lose' && P.type !== 'dojo') st.power = Math.round(st.power * 1.04);
   { const bk = beastLoot(P, res); if (bk) rewards.push(`${icon('it_' + bk)} Captured: ${ITEMS[bk].name}`); }
   {const k=enemyBattleLoot(P,BT.A[1],res);if(k)rewards.push(`${icon('it_'+k)} Recovered: ${ITEMS[k].name}`);}
   // arsenal: gear lost with the fallen, spoils from the beaten; retainers who fell
@@ -12918,7 +12925,7 @@ function interceptHits(p) {
     const screen = !(si===1&&siegeHold())&&alive(D, 'inf').reduce((n, g) => n + g.troops, 0) > tg.reduce((n, g) => n + g.troops, 0) * .3;
     alive(D).filter(g => g.type === 'gun' || g.type === 'arc').forEach(g => {
       const tac = TACTICS[tacFam(g)].mod; let dmg = fightingStrength(g) * battleAttack(g,true) * UNITS[g.type].atk * g.atkMul * tac.rng * .26 * .28 * (screen ? .35 : 1) * (1 + (g.mods.counter || 0) * .3) * rnd(.85, 1.15) * tateAtk(g);
-      if (BT.jutsu[1 - si] === 'smoke') dmg *= .4; if (BT.siege && si === 1 && siegeHold()) dmg *= 1.3;
+      if (BT.jutsu[1 - si] === 'smoke') dmg *= JUTSU_K.smoke; if (BT.siege && si === 1 && siegeHold()) dmg *= 1.3;
       const T = tg.slice().sort((a, b) => b.troops - a.troops)[0], ward = g.type === 'gun' ? T.mods.bulletres : T.mods.arrowres;
       const kills = Math.min(T.troops * .22, battleDamage(dmg,battleResistance(T),(1-Math.min(.6,(ward||0)*.1))*(g.solo?personalWeaponFactor(g.solo,T,g.type):1),fightingStrength(g)*.28));
       if (kills > 0) out.push({ from: g, to: T, kills, depth: 0, icpt: true, pk: g.type, open: !screen }); }); });
@@ -14679,6 +14686,7 @@ function drawMap() {
     if (MAPV.sel === p.id) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(sx, sy, rad + 4, 0, 7); x.stroke(); }
   });
   // roaming camps
+  (G.camps || []).forEach(c => { if (c.war) drawOffensive(x, c, z); });
   (G.camps || []).forEach(c => drawCampNode(x, c, z));
   drawMarch(x, z);
   // title cartouche
@@ -14712,13 +14720,13 @@ function drawMarch(x, z) {
 function drawCampNode(x, c, z) {
   const [sx, sy] = m2s(c.x, c.y), C = CLANS[c.clan], left = c.expires - monthIdx(), r = 11 * z;
   const pulse = (Math.sin(MAPV.t * 5 + c.x) + 1) / 2;
-  x.strokeStyle = c.rebel ? `rgba(200,69,44,${.45 + pulse * .5})` : `rgba(87,111,157,${.45 + pulse * .5})`; x.lineWidth = 2; x.setLineDash([4, 3]); x.beginPath(); x.arc(sx, sy, r + 5 + pulse * 2, 0, 7); x.stroke(); x.setLineDash([]);
+  x.strokeStyle = c.rebel || c.war ? `rgba(200,69,44,${.45 + pulse * .5})` : `rgba(87,111,157,${.45 + pulse * .5})`; x.lineWidth = 2; x.setLineDash([4, 3]); x.beginPath(); x.arc(sx, sy, r + 5 + pulse * 2, 0, 7); x.stroke(); x.setLineDash([]);
   drawNodeIcon(x, c, sx, sy, z, false, C.banner);
   if (nodeKind(c) === 'fire') for (let i = 0; i < 3; i++) { const u = (MAPV.t * .5 + i / 3) % 1; x.fillStyle = `rgba(90,80,80,${.35 * (1 - u)})`; x.beginPath(); x.arc(sx + 2, sy - 14 * z - u * 18, 2 + u * 3, 0, 7); x.fill(); }
   x.font = `${Math.round(11 * clamp(z, .8, 1.3))}px DotGothic16, monospace`; x.textAlign = 'center';
   const label = c.name, tw = x.measureText(label).width + 10, ly = sy + r + 15 * z;
-  x.fillStyle = c.rebel ? 'rgba(122,32,24,.92)' : 'rgba(46,58,90,.92)'; x.fillRect(sx - tw / 2, ly - 11, tw, 15); x.fillStyle = '#fff4dc'; x.fillText(label, sx, ly);
-  const badge = c.rebel ? (left <= 1 ? '⚑ last month!' : '⚑ ' + left + ' mo') : left <= 1 ? 'leaving!' : left + ' mo'; x.font = `${Math.round(9 * clamp(z, .8, 1.3))}px DotGothic16, monospace`; const bw = x.measureText(badge).width + 8;
+  x.fillStyle = c.rebel || c.war ? 'rgba(122,32,24,.92)' : 'rgba(46,58,90,.92)'; x.fillRect(sx - tw / 2, ly - 11, tw, 15); x.fillStyle = '#fff4dc'; x.fillText(label, sx, ly);
+  const badge = c.rebel || c.war ? (left <= 1 ? '⚑ last month!' : '⚑ ' + left + ' mo') : left <= 1 ? 'leaving!' : left + ' mo'; x.font = `${Math.round(9 * clamp(z, .8, 1.3))}px DotGothic16, monospace`; const bw = x.measureText(badge).width + 8;
   x.fillStyle = left <= 1 ? '#c8452c' : '#2a1d1a'; x.fillRect(sx + r - 2, sy - r - 4, bw, 12); x.fillStyle = '#f2d27a'; x.fillText(badge, sx + r - 2 + bw / 2, sy - r + 5);
   if (MAPV.sel === c.id) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(sx, sy, r + 4, 0, 7); x.stroke(); }
 }
@@ -14759,10 +14767,10 @@ function rewardChips(R) {
 }
 function showProvCard(p) {
   const st = siteState(p), own = st.owner === 'kage', C = CLANS[p.clan], att = provAttackable(p), mode = siteMode(p);
-  const kind = p.type === 'clan' ? (p.capital || p.boss ? 'Siege · walls & gate · no round limit' : 'Castle battle · full army') : p.type === 'dojo' ? `Level ${trainingLevel()} · sparring, no losses` : p.type === 'home' ? 'Your village' : p.type === 'camp' ? (p.mode === 'army' ? 'Field battle · full army' : 'Field battle · small band') + (p.rebel ? ` · ⚑ quell in ${Math.max(1, p.expires - monthIdx())} mo or lose ${esc(p.near)}` : ` · leaves in ${Math.max(1, p.expires - monthIdx())} mo`) : 'Field battle · small band';
+  const kind = p.type === 'clan' ? (p.capital || p.boss ? 'Siege · walls & gate · no round limit' : 'Castle battle · full army') : p.type === 'dojo' ? `Level ${trainingLevel()} · sparring, no losses` : p.type === 'home' ? 'Your village' : p.type === 'camp' ? (p.mode === 'army' ? 'Field battle · full army' : 'Field battle · small band') + (p.war ? ` · ⚑ takes ${esc(p.near)} in ${Math.max(1, p.expires - monthIdx())} mo` : p.rebel ? ` · ⚑ quell in ${Math.max(1, p.expires - monthIdx())} mo or lose ${esc(p.near)}` : ` · leaves in ${Math.max(1, p.expires - monthIdx())} mo`) : 'Field battle · small band';
   let body = `<div class="row"><img class="px" src="${ICONS['mon_' + (own ? 'kage' : p.clan)]}" alt="" style="width:36px"><div style="flex:1;min-width:0"><h3>${esc(p.name)}</h3><div class="muted">${own && p.type !== 'dojo' ? 'Held by the Kage clan' : esc(C.name)} · ${kind}</div></div><button class="x" id="pc-x" aria-label="Close" style="width:34px;height:34px;border:2px solid var(--line);background:var(--verm);color:#fff4dc">✕</button></div>`;
   if (p.type === 'home') body += `<div class="row"><span class="sp"></span><button class="btn gold" id="pc-home">Go to village</button></div>`;
-  else if (own && p.type !== 'dojo') { const rb = (G.camps || []).find(c => c.rebel === p.id); body += `<p class="note">${icon('gold')} +${fmt(provTribute(p))}G / month${p.capital ? ' · seat' : ''}${rb ? ` · <b style="color:#a02a1a">⚑ Uprising! ${Math.max(1, rb.expires - monthIdx())} mo to quell it</b>` : ''}</p>`; }
+  else if (own && p.type !== 'dojo') { const rb = (G.camps || []).find(c => c.rebel === p.id); body += `<p class="note">${icon('gold')} +${fmt(provTribute(p))}G / month${p.capital ? ' · seat' : ''}${rb ? ` · <b style="color:#a02a1a">⚑ Uprising! ${Math.max(1, rb.expires - monthIdx())} mo to quell it</b>` : ''}${(w => w && w.war === p.id ? ` · <b style="color:#a02a1a">⚔ The ${esc(w.name)} arrives in ${Math.max(1, w.expires - monthIdx())} mo</b>` : '')(warHost())}</p>`; }
   else {
     const skirm = mode === 'skirmish'; const pa = skirm ? playerSkirmish() : playerArmy(); const ea = enemyArmy(p);
     const pp = armyPower(pa), ep = armyPower(ea), odds = pp / Math.max(1,pp + ep);
@@ -14774,18 +14782,21 @@ function showProvCard(p) {
       <div class="rewards">${(p.type === 'dojo' ? `<span class="chip">${dojoPrizeChip(dojoPrize())}</span><span class="chip">No troop losses</span><span class="chip">${icon('xp')} XP for all who march</span>` : G.prov[p.id] && G.prov[p.id].retake ? rewardChips({ items: G.prov[p.id].retake.items, recruits: G.prov[p.id].retake.recruits }) : rewardChips(p.reward || {}))}</div>`;
     if(p.type==='dojo'){const next=Math.ceil(trainingLevel()/10)*10;body+=`<p class="note">Win → next level · +10% troops, at least +25, mainly infantry · capped by your army.</p><div class="rewards"><span class="chip"><b>Clear Lv ${next}:</b> ${dojoMilestoneChip(dojoMilestoneReward(next))}</span></div>`;}
     if (p.type === 'clan' && (p.capital || p.boss)) body += `<p class="note">🏯 Siege · 4 rounds ${ib('Walls and a gate: your troops fight at a heavy disadvantage until the gate falls.' + (G.researched.siegegun ? ' Bombards and Hwacha can be bought before the attack.' : ' Siege engines (research the Siege Battery in the Armory) help.'))}</p>`;
+    if (warThin(p)) body += `<p class="note"><b>Thinly held:</b> garrison −${Math.round((1 - WAR.thin) * 100)}% ${(w => w && w.from === p.id ? 'while its host is away' : `for ${G.prov[p.id].thin - monthIdx()} mo`)(warHost())}</p>`;
+    if (p.war) body += `<div class="row wrap"><span class="note" style="margin:0;flex:1">Or strike <b>${esc(siteById(p.from).name)}</b> while its garrison is thin.</span><button class="btn ghost" id="pc-truce"${G.gold < warPrice(p) ? ' disabled' : ''}${tipAttr(`They turn back and keep a truce for ${WAR.truce} months. Each truce you buy makes the next one 25% dearer.`)}>${icon('gold')} Truce · ${fmt(warPrice(p))}G</button></div>`;
     if (!skirm && !pa.groups.length) body += `<p class="note" style="color:#a02a1a">⚠ No troops · Army panel</p>`;
     if (p.type === 'dojo' && G.trainCD > 0) body += `<p class="note">⏳ ${G.trainCD} mo</p>`;
     else if (!att) body += `<p class="note">🔒 Take a neighbour first</p>`;
     const M = G.march, here = M && M.id === p.id, mw = !skirm && p.type !== 'dojo' && marchPlan(p).w;
     if (here) body += `<div class="row"><span class="note" style="margin:0">⚔ Marching · ${daysStr(M.left)}${M.autoResolve?' · auto-resolve':''}</span><span class="sp"></span><button class="btn ghost" id="pc-recall">Recall</button></div>`;
-    else body += `<div class="row wrap"><span class="sp"></span><button class="btn ghost" id="pc-auto" ${att && !(M && mw) && pa.groups.length ? '' : 'disabled'}${tipAttr(AUTO_RESOLVE_TIP)}>Auto-resolve${mw?` · ${daysStr(mw)}`:''}</button><button class="btn red" id="pc-go" ${att && !(M && mw) ? '' : 'disabled'} style="min-width:140px"${M && mw ? tipAttr('The army is already on the march') : ''}>${p.type === 'dojo' ? 'Spar!' : p.type === 'camp' ? 'Attack camp!' : 'March!'}${mw ? ` · ⏳${daysStr(mw)}` : ''}</button></div>`;
+    else body += `<div class="row wrap"><span class="sp"></span><button class="btn ghost" id="pc-auto" ${att && !(M && mw) && pa.groups.length ? '' : 'disabled'}${tipAttr(AUTO_RESOLVE_TIP)}>Auto-resolve${mw?` · ${daysStr(mw)}`:''}</button><button class="btn red" id="pc-go" ${att && !(M && mw) ? '' : 'disabled'} style="min-width:140px"${M && mw ? tipAttr('The army is already on the march') : ''}>${p.type === 'dojo' ? 'Spar!' : p.war ? 'Meet them!' : p.type === 'camp' ? 'Attack camp!' : 'March!'}${mw ? ` · ⏳${daysStr(mw)}` : ''}</button></div>`;
   }
   const el = $('#prov-card'); el.hidden = false; el.innerHTML = `<div class="in lac"><div class="bd paper">${body}</div></div>`;
   $('#pc-x').onclick = () => { MAPV.sel = null; el.hidden = true; };
   const go = $('#pc-go'); if (go) go.onclick = () => { if (siteMode(p) === 'army' && p.type !== 'dojo' ? startMarch(p) : startBattle(p.id)) { el.hidden = true; MAPV.sel = null; } };
   const ar=$('#pc-auto');if(ar)ar.onclick=()=>{if(siteMode(p)==='army'&&p.type!=='dojo'?startMarch(p,true):startBattle(p.id,null,true)){el.hidden=true;MAPV.sel=null;}};
   const rc = $('#pc-recall'); if (rc) rc.onclick = () => { G.march = null; Sound.play('tap'); toast('The army turns back.'); showProvCard(p); updateHUD(); };
+  const tr = $('#pc-truce'); if (tr) tr.onclick = () => { if (warPay(p)) { el.hidden = true; MAPV.sel = null; } };
   const hm = $('#pc-home'); if (hm) hm.onclick = () => closeMap();
 }
 
@@ -14796,7 +14807,7 @@ function tributeTick() {
   if (t > 0) { G.gold += t; yrNote('tribute', t); { const hl = G.buildings.find(b => b.id === 'hall'); floater((hl ? hl.x : 20) * 16 + 24, (hl ? hl.y : 13) * 16 - 10, '+' + t + ' tribute', 'gold', '#f2d27a'); } }
 }
 const _monthTick = monthTick;
-monthTick = function () { tributeTick(); _monthTick(); rebelTick(); campTick(); };
+monthTick = function () { tributeTick(); _monthTick(); rebelTick(); warTick(); campTick(); };
 
 /* ---------- rebellion: a held province sometimes rises; crush it in time or lose it ---------- */
 const REBEL_MONTHS = 2;
@@ -14992,7 +15003,7 @@ function rebelTick() {
       st.power=Math.max(st.power||P.power||0,Math.ceil(c.power*(P.type==='clan'?1.05:1.2)/sitePowerScale(P)));
       st.retake = rollRetake(P, Math.max(st.power || 0, c.power), c); Sound.play('alert'); announce('Province lost', `The rebels of <b>${esc(P.name)}</b> threw out your governor. It falls back to the ${esc(CLANS[P.clan].name)} — retake it.`, 'scroll'); } });
   G.camps = G.camps.filter(c => !(c.rebel && c.expires <= m));
-  if (G.camps.some(c => c.rebel)) return;
+  if (G.camps.some(c => c.rebel || c.war)) return;
   const owned = PROVINCES.filter(p => p.type !== 'home' && p.type !== 'dojo' && !p.boss && G.prov[p.id].owner === 'kage');
   if (owned.length < 3 || Math.random() > Math.min(.22, .04 + owned.length * .006)) return;
   spawnRebellion(pick(owned));
@@ -15021,6 +15032,67 @@ function spawnRebellion(P) {
   G.camps.push(c); Sound.play('alert');
   announce('Rebellion! 一揆', `Peasants in <b>${esc(P.name)}</b> have risen against your rule. Crush them within <b>${REBEL_MONTHS} months</b> or lose the province.<br>${icon('gold')} ~${fmt(R.gold)} · ${R.items.length} pieces of gear · ${R.troops} men to win over${R.recruits.length ? ` · ${R.recruits.length} captive${R.recruits.length > 1 ? 's' : ''} to free` : ''}.`, 'scroll');
   return c;
+}
+
+/* ---------- clan offensives (合戦): a neighbouring clan marches to take a province from you ----------
+ One host at a time, never during an uprising, only after two castle wins. It musters for WAR.lead months while its own
+ castle stands thinly held. Beat it in the field, take the castle it came from, buy a truce, or lose the province.
+ Strength is stored once, already grown: a share of its castle's garrison, and at most WAR.cap times the strongest
+ garrison you have already beaten. It never looks at your army. */
+const WAR = { wins: 2, lead: 3, host: .7, cap: 1.1, thin: .75, thinMonths: 5, truce: 12 };
+function warOn() { return G.rivalWar !== false; }
+function warHost() { return (G.camps || []).find(c => c.war); }
+function warThin(P) { return P.type === 'clan' && !P.boss && ((G.prov[P.id] && G.prov[P.id].thin || 0) > monthIdx() || (G.camps || []).some(c => c.war && c.from === P.id)); }
+function warPeace(clan) { return !!(G.boons && G.boons.tribute && G.boons.tribute.clan === clan) || (G.truce && G.truce[clan] || 0) > monthIdx(); }
+function warFronts() {
+  const out = [];
+  PROVINCES.forEach(src => { if (src.type !== 'clan' || src.boss || G.prov[src.id].owner !== src.clan || warPeace(src.clan)) return;
+    src.links.forEach(id => { const tgt = siteById(id); if (!tgt || tgt.boss || (tgt.type !== 'clan' && tgt.type !== 'bandit') || G.prov[id].owner !== 'kage') return;
+      out.push({ src, tgt }); if (tgt.clan === src.clan) out.push({ src, tgt }, { src, tgt }); }); }); // they want their own land back most
+  return out;
+}
+function warProven() { return Math.max(80, ...PROVINCES.filter(p => (p.type === 'clan' || p.type === 'bandit') && !p.boss && G.prov[p.id].owner === 'kage').map(p => p.power || 0)); }
+function warPower(src) { return Math.max(80, Math.round(Math.min((G.prov[src.id].power || src.power || 80) * WAR.host, warProven() * WAR.cap) * diffScale() * siteBoost(src))); }
+function warPrice(c) { return Math.round(Math.max(150, c.power * 1.5) * (1 + .25 * (G.warPaid || 0)) / 10) * 10; }
+function spawnOffensive(src, tgt) {
+  const m = monthIdx(), power = Math.round(warPower(src) * rnd(.9, 1.1)), table = enemyLootTable({ type: 'camp', clan: src.clan, power }, Math.max(1, maxTier())), items = [];
+  for (let i = rint(1, 2); i > 0 && table.length; i--) items.push(enemyWeightedPick(table));
+  const dx = src.x - tgt.x, dy = src.y - tgt.y, off = 34 / Math.max(1, Math.hypot(dx, dy)); // beside the road, so the arrow along it stays readable
+  let x = tgt.x + dx * .5 - dy * off, y = tgt.y + dy * .5 + dx * off; if (!ISLANDS.some(I => inPoly(x, y, I))) { x = tgt.x + 24; y = tgt.y - 20; }
+  const C = CLANS[src.clan], c = { id: 'camp' + (G.campUid = (G.campUid || 1) + 1), type: 'camp', clan: src.clan, mode: 'army', war: tgt.id, from: src.id, name: `${C.name} Host`, x, y, power, owner: src.clan,
+    reward: { gold: Math.round(power * rnd(.45, .65) / 10) * 10, items }, expires: m + WAR.lead, near: tgt.name, links: [] };
+  G.camps.push(c); Sound.play('alert');
+  modal('合戦 A clan marches on you', `A <b>${esc(C.name)}</b> host musters in ${esc(src.name)} to take <b>${esc(tgt.name)}</b>. You have <b>${WAR.lead} months</b>.<br><br>⚔ Beat the host in the field · 🏯 strike ${esc(src.name)} while its garrison is thin · or buy a truce for ${fmt(warPrice(c))}G. Do nothing and ${esc(tgt.name)} falls.`,
+    [['Show on map', () => { openMap(); mapCenterOn(c); clampMap(); MAPV.sel = c.id; showProvCard(c); }], ['Later', null, 'ghost']], { icon: 'scroll' });
+  return c;
+}
+function warPay(c) {
+  const price = warPrice(c); if (!G.camps.includes(c) || G.gold < price) { Sound.play('alert'); toast('Not enough gold for a truce.'); return false; }
+  G.gold -= price; G.warPaid = (G.warPaid || 0) + 1; (G.truce ||= {})[c.clan] = monthIdx() + WAR.truce; warRemove(c);
+  Sound.play('coin'); toast(`The ${esc(c.name)} turns back. Truce for ${WAR.truce} months.`); updateHUD(); saveGame(); return true;
+}
+function warRemove(c) { G.camps = G.camps.filter(x => x !== c); if (G.march && G.march.id === c.id) G.march = null; }
+// a beaten host leaves its castle short of men for a while; a host whose castle or prize has changed hands goes home
+function warBeaten(c, msgs) { const S = siteById(c.from); if (!S || G.prov[S.id].owner === 'kage') return; G.prov[S.id].thin = monthIdx() + WAR.thinMonths; msgs.push(`<b>${esc(c.near)}</b> is safe. ${esc(S.name)} lost its best men: its garrison is <b>${Math.round((1 - WAR.thin) * 100)}% weaker</b> for ${WAR.thinMonths} months.`); }
+function warSettle(msgs) {
+  (G.camps || []).filter(c => c.war).forEach(c => { const home = G.prov[c.from], prize = G.prov[c.war]; if (home && home.owner === c.clan && prize && prize.owner === 'kage') return;
+    warRemove(c); const t = `The <b>${esc(c.name)}</b> has broken up${home && home.owner === 'kage' ? ': its castle is yours' : ''}.`; if (msgs) msgs.push(t); else toast(t); });
+}
+function warTick() {
+  if (!G.camps) G.camps = []; warSettle(); const m = monthIdx();
+  G.camps.filter(c => c.war && c.expires <= m).forEach(c => {
+    if (G.march && G.march.id === c.id) { c.expires = m + 1; return; } // your army is on its way: they turn to face it
+    const P = siteById(c.war), st = G.prov[P.id]; st.owner = P.clan; st.power = Math.max(st.power || P.power || 0, Math.ceil(c.power * (P.type === 'clan' ? 1.05 : 1.2) / sitePowerScale(P))); st.retake = rollRetake(P, c.power, c); warRemove(c);
+    Sound.play('alert'); announce('Province lost', `The ${esc(c.name)} took <b>${esc(P.name)}</b>${P.clan === c.clan ? '' : ` and handed it back to the ${esc(CLANS[P.clan].name)}`}. Retake it.`, 'scroll'); });
+  if (!warOn() || G.ended || (G.wins || 0) < WAR.wins) return;
+  if (G.warNext == null) { G.warNext = m + rint(6, 10); return; }
+  if (m < G.warNext || G.camps.some(c => c.rebel || c.war)) return;
+  const F = warFronts(); if (!F.length) return; const f = pick(F); spawnOffensive(f.src, f.tgt); G.warNext = m + WAR.lead + rint(8, 14);
+}
+function drawOffensive(x, c, z) {
+  const S = siteById(c.from), T = siteById(c.war); if (!S || !T) return; const [ax, ay] = m2s(S.x, S.y), [bx, by] = m2s(T.x, T.y), a = Math.atan2(by - ay, bx - ax), r = 20 * z, ex = bx - Math.cos(a) * r, ey = by - Math.sin(a) * r;
+  x.strokeStyle = x.fillStyle = 'rgba(178,50,36,.9)'; x.lineWidth = 4 * z; x.setLineDash([9, 6]); x.lineDashOffset = -MAPV.t * 14; x.beginPath(); x.moveTo(ax, ay); x.lineTo(ex, ey); x.stroke(); x.setLineDash([]); x.lineDashOffset = 0;
+  x.beginPath(); x.moveTo(ex + Math.cos(a) * 9 * z, ey + Math.sin(a) * 9 * z); x.lineTo(ex + Math.cos(a + 2.4) * 9 * z, ey + Math.sin(a + 2.4) * 9 * z); x.lineTo(ex + Math.cos(a - 2.4) * 9 * z, ey + Math.sin(a - 2.4) * 9 * z); x.fill();
 }
 
 /* ---------- roaming camps: bandits, ronin, rebels and pirates appear near your lands ---------- */
@@ -15058,9 +15130,9 @@ function spawnCamp(quiet) {
 function campTick() {
   if (!G.camps) G.camps = [];
   const m = monthIdx();
-  G.camps.filter(c => c.expires <= m && !c.rebel).forEach(c => toast(`The ${esc(c.name)} near ${esc(c.near)} has moved on.`));
+  G.camps.filter(c => c.expires <= m && !c.rebel && !c.war).forEach(c => toast(`The ${esc(c.name)} near ${esc(c.near)} has moved on.`));
   G.camps = G.camps.filter(c => c.expires > m || c.rebel);
-  { const n = G.camps.filter(c => !c.rebel).length; if (n < 2 && Math.random() < (n === 0 ? .5 : .2)) spawnCamp(); }
+  { const n = G.camps.filter(c => !c.rebel && !c.war).length; if (n < 2 && Math.random() < (n === 0 ? .5 : .2)) spawnCamp(); }
 }
 
 function centerOnHall() { const h = G.buildings.find(b => b.id === 'hall'); VIEW.cx = (h ? h.x + 1.5 : 15) * 16; VIEW.cy = (h ? h.y + 3 : 11) * 16; clampCam(); }
@@ -15988,7 +16060,7 @@ function prepareAutoArmy(){
 }
 function autoJutsuEffect(side,j){const D=BT.A[1-side];
  if(j==='fire'||j==='wind')for(const g of D.groups)if(g.troops>0&&(j==='fire'?g.type==='gun'||g.type==='arc':g.type==='inf'||g.type==='cav')){
-  g.troops=Math.max(0,g.troops-Math.min(g.troops,(j==='fire'?.16:.1)*g.troops+3));independentDamage(g);unitBreak(g);
+  g.troops=Math.max(0,g.troops-Math.min(g.troops,JUTSU_K[j]*g.troops+3));independentDamage(g);unitBreak(g);
  }
 }
 function autoDuelResolve(pairs){const D=simDuel(pairs);BT.duels=(BT.duels||0)+1;
@@ -16618,11 +16690,11 @@ function rtMakeCampaignModel(){const session=BT,styleCache=new WeakMap(),sources
  const sim={A:session.A,random:rng,clock:()=>{},power:(g,force,kind,scale=1,charged=kind==='cav',actor=null)=>{const A=session.A[sideOf(g)],ranged=kind==='gun'||kind==='arc',tac=TACTICS[tacFam(g)].mod,
    ret=Math.min(1,retEq(g)/Math.max(1,g.troops)),personal=A.mode==='army'&&!g.heroOnly&&!actor?.personal?(heroBudgets.get(g)?.rank||1):1,
    skills=1+(A.strat||0)*.05+(g.mods.attackup||0)*.1+(A.beast?.[kind]||0),
-   weaponSkill=ranged?1+(g.mods.marksman||0)*.08:kind==='cav'&&charged?1+(g.mods.cavmaster||0)*.1:1,j=session.jutsu[sideOf(g)]==='clone'?1.4:1;
+   weaponSkill=ranged?1+(g.mods.marksman||0)*.08:kind==='cav'&&charged?1+(g.mods.cavmaster||0)*.1:1,j=session.jutsu[sideOf(g)]==='clone'?JUTSU_K.clone:1;
   return force*(1+ret)*personal*UNITS[kind].atk*g.atkMul*battleAttack(g)*tac[ranged?'rng':'mel']*skills*weaponSkill*j*tateAtk(g)*scale*(.88+rng()*.24);
  },prepareShot:(p,g)=>{p.counterFamily=tacFam(g);p.counterPower=rtCounterPower(g);},impact:(power,to,force,kind,from,shot)=>{const ward=kind==='gun'?to.mods.bulletres:kind==='arc'?to.mods.arrowres:kind==='cav'?to.mods.horseres:0,
    frozen=shot?.counterFamily!=null,fam=frozen?shot.counterFamily:from?tacFam(from):null,counter=fam&&COUNTER[fam]===tacFam(to)?(frozen?shot.counterPower:rtCounterPower(from)):1,
-   mask=session.jutsu[sideOf(to)]==='smoke'&&(kind==='gun'||kind==='arc')?.4:1,
+   mask=session.jutsu[sideOf(to)]==='smoke'&&(kind==='gun'||kind==='arc')?JUTSU_K.smoke:1,
     owner=shot?.from?.personal?shot.from.commander:shot?.personal?shot.commander:from?.solo,
     mult=(1-Math.min(.6,(ward||0)*.1))*(1-Math.min(.3,(to.mods.shadow||0)*.05))*TACTICS[tacFam(to)].mod.take*counter*personalDamageGuard(to,kind)*(owner?rtPersonalFactor(owner,to,kind):1)*tateTake(to,kind)*mask;
   return battleDamage(power,battleResistance(to),mult,force);
