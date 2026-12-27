@@ -13,6 +13,8 @@ ALL.push('realtime-heroes');
 ALL.push('enemy-growth');
 ALL.push('battle-deployment');
 ALL.push('battle-deployment-review');
+ALL.push('doubled-armies');
+ALL.push('infantry-cap');
 ALL.push('clan-offensives');
 ALL.push('battle-facing');
 ALL.push('map-unexplored');
