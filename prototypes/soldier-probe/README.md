@@ -6,6 +6,6 @@ A test of jointed soldiers for the battles. Nothing in the game uses it.
 - `moves.js`: motions as a few key poses each, for spear, bow and gun, with shared reactions.
 - `index.html`: open it to compare with today's soldiers. Rebuild it with `node prototypes/soldier-probe/build.cjs`.
 
-Tried in a private copy of the game by replacing the rank and file's `footSoldierFrame` and `reactionHumanFrame`: one seeded battle per mode ended exactly as before, and soldier art took slightly less memory. Battles started 1.5 to 1.8 seconds later, with every man drawn three times over by the rough hook.
+Tried in a private copy of the game by replacing the rank and file's `footSoldierFrame` and `reactionHumanFrame`: one seeded battle per mode gave the same troop counts as before (Classic to the end, real-time up to its first duel choice), and soldier art took slightly less memory. Battles started 1.5 to 1.8 seconds later, with every man drawn three times over by the rough hook.
 
 Not covered: heroes, cavalry, duels, swords, polearms with blades, and the looks of each armour and helmet.
