@@ -45,6 +45,8 @@ function round(p,depth=5,strength=.9){const q=p._p||p,w=q.w,h=q.h,d=q.d,z=new Fl
 
 /* ----- heads ----- */
 const FACE=1.13;
+/* Common soldiers' helmets take the army's colour; gilding and light and shade stay. */
+function dye(d,c){for(let i=0;i<d.length;i++){const v=d[i];if(v>>>24<9)continue;const r=v&255,g=v>>8&255,b=v>>16&255;if(r>150&&g>110&&b<g*.82)continue;const f=.62+(r*.3+g*.59+b*.11)/150,m=(a,s)=>Math.min(255,a*.2+s*f*.8)|0;d[i]=(v&0xff000000|m(b,c[2])<<16|m(g,c[1])<<8|m(r,c[0]))>>>0;}}
 function head(raw,source,opts={}){
   const L=artEquipmentLook(source),W=raw._p.w,H=raw._p.h,yaw=opts.back?FACE+Math.PI:FACE,X0=8.35*FINE+9,Y0=9.5*FINE+6,hair=L.hair||'topknot',hc=C3(L.hc||'#241d1a'),skin=C3(L.skin||SKIN[1]),gh=L.gear&&L.gear.h,hat=opts.hat==='helm'?'kabuto':opts.hat,P=[],bald=hair==='bald',hood=hair==='hood';
   const strand=(q)=>{const a=Math.atan2(q[1],-q[2]*.6+q[0]);return hash(Math.floor((a+4)*7),2,3)<34?mix(hc,[150,130,118],.2):hc;};
@@ -68,16 +70,16 @@ function head(raw,source,opts={}){
     if(band){knob(-17.5,3,3,2.4,band);[-1,1].forEach(s=>{for(let k=0;k<12;k++)knob(-18-k*.6,s*2+k*.4*s,2-k*1.1,1.6,band);});if(gh==='hachigane')P.push({e:[1.4,0,5.6],r:[17.4,13,5],col:q=>Math.abs(q[2])>.72||q[0]<.62?null:hash(q[1]*9,0,1)<9?[120,124,130]:[186,192,200]});}
   }
   const seams=(c,n)=>(a)=>Math.abs(((a*n/6.283+50)%1)-.5)>.42?mul(c,.8):c;
-  if(hat==='jingasa'){const straw=gh==='sugegasa',iron=gh==='iron_jingasa',c=C3(straw?'#cba75c':iron?'#3b474e':opts.hatCol||L.hat||'#343135'),rim=straw?[132,98,54]:iron?[140,154,160]:mul(c,1.55),fn=seams(c,straw?26:9);
+  if(hat==='jingasa'){const straw=gh==='sugegasa',iron=gh==='iron_jingasa',c=C3(straw?'#cba75c':L.sideHat||(iron?'#3b474e':opts.hatCol||L.hat||'#343135')),rim=straw?(L.sideHat?C3(L.sideHat):[132,98,54]):iron?[140,154,160]:mul(c,1.55),fn=seams(c,straw?26:9);
     P.push({d:[4.5,25],slope:.95,rad:u=>{const t=(u-4.5)/20.5,r=(32.5)*Math.pow(1-t,1.06)+1.4;return [r,r];},col:(a,u)=>u<6?rim:straw?(Math.floor(u/3)%2?mul(fn(a),.88):fn(a)):fn(a)});P.push({e:[0,0,25],r:[2.2,2.2,2],col:()=>rim});}
-  if(['kabuto','kawari','zunari'].includes(hat)&&!(hat==='kabuto'&&isGusoku(L))){const c=C3(hat==='zunari'?'#6a7080':opts.hatCol||L.hat||'#333033'),m=artArmor(L)||ARMOR_PARTS.oyoroi,pl=C3(m.plate),lace=C3(m.lace),gold=[222,176,82];
+  if(['kabuto','kawari','zunari'].includes(hat)&&!(hat==='kabuto'&&isGusoku(L))){const c=C3(L.sideHat||(hat==='zunari'?'#6a7080':opts.hatCol||L.hat||'#333033')),m=artArmor(L)||ARMOR_PARTS.oyoroi,pl=C3(m.plate),lace=C3(m.lace),gold=[222,176,82];
     P.push({e:[-1,0,4.5],r:[19,18.4,18.5],col:q=>{const a=Math.atan2(q[1],q[0]);return q[2]<.12?gold:Math.abs(((a*12/6.283+50)%1)-.5)>.43&&q[2]<.9?mul(c,1.5):c;},cut:q=>q[2]<0});
     for(let k=0;k<4;k++)P.push({d:[-9.5+k*3.6,-6.4+k*3.6],rad:()=>[23-k*1.4,23.5-k*1.5],col:(a,u,e)=>{if(Math.abs(a)<1.02||e<.86)return null;const v=u-(-9.5+k*3.6);return v<.8?gold:v>2.6?mul(pl,1.35):Math.floor(a*9+k)%2?lace:pl;}});
     P.push({d:[4,6],rad:()=>[25,20],slope:1,col:(a,u,e)=>Math.abs(a)<1.15&&e>.7?(u>5.2?gold:mul(c,.85)):null});
     if(hat!=='zunari'){const tall=hat==='kawari'?1.35:1,horn=(s)=>{for(let k=0;k<=26;k++){const t=k/26;P.push({e:[19-t*3,s*(2+Math.sin(t*1.9)*11),9+t*t*19*tall+t*4],r:[1.7,2.9*(1-t*.62),2.4*(1-t*.5)],col:()=>t>.9?[255,240,190]:gold});}};horn(1);horn(-1);P.push({e:[20,0,9.5],r:[2,3.6,3.6],col:()=>[250,222,140]});}
     else P.push({e:[17.6,0,12],r:[2,3,3],col:()=>gold});}
   const px=solid(P,W,H,X0,Y0,yaw,.15);raw._p.d.fill(0);lay(raw,px);const p=artOffset(raw,3,2);
-  if(hat&&!['jingasa','kabuto','kawari','zunari'].includes(hat)||hat==='kabuto'&&isGusoku(L)){const s=new ArtPB(raw.w,raw.h);artHeadgear(artOffset(s,3,2),L,hat,opts);round(s,7);raw.draw(s,0,0);}
+  if(hat&&!['jingasa','kabuto','kawari','zunari'].includes(hat)||hat==='kabuto'&&isGusoku(L)){const s=new ArtPB(raw.w,raw.h);artHeadgear(artOffset(s,3,2),L,hat,opts);if(L.sideHat)dye(s._p.d,C3(L.sideHat));round(s,7);raw.draw(s,0,0);}
   else if(!hat){const s=new ArtPB(raw.w,raw.h);artProgressHead(artOffset(s,3,2),L,hat);round(s,4);raw.draw(s,0,0);}
   if(hat==='jingasa')artMon(p,9.4,6.3,1,gh==='iron_jingasa'?'#c9d4d4':gh==='sugegasa'?'#7a3b2a':ART_MAT.goldL);
   if(opts.back)return raw;
