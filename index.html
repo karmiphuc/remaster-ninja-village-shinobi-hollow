@@ -12061,7 +12061,8 @@ function formationBand() {
 // rows and files for one formation of n figures (soldiers and captains)
 function formGeom(type, n, onWall, tight = 1, spanOverride = 0) {
   const F = FORM_SHAPE[type] || FORM_SHAPE.inf, sc = BT.armySc || 1, span = spanOverride || (BT.band ? BT.band.span : 100);
-  const maxR = Math.max(1, Math.floor(span / (F.rMin * sc * tight)) + 1);
+  // a real-time field battle never shows these ranks: keep that hidden field narrow, for its memory
+  const maxR = Math.max(1, Math.floor(span / ((rtBattleChosen() && !BT.siege ? F.rMin * .62 : F.rMin) * sc * tight)) + 1);
   let C = Math.min(FORM_MAX_COLS, Math.max(Math.ceil(n / maxR), n >= 30 ? 3 : n >= 8 ? 2 : 1)); C = Math.max(1, Math.min(C, n || 1));
   let R = Math.ceil(Math.max(1, n) / C); if (R > maxR) { R = maxR; C = Math.ceil(n / R); }
   return { R, C, rowStep: R > 1 ? Math.min(F.rMax * sc, span / (R - 1)) : 0, colStep: onWall ? 4 : F.col * sc, stag: onWall ? 0 : F.stag };
