@@ -53,7 +53,7 @@ function build(look,pose){
   const fd=v=>wd(pitch(v,-toe));cap(add(an,fd([0,-.5,-.5])),add(an,fd([0,1.7,-.65])),1.05*fat,.95*fat,look.foot||'#6d4a2c');}
  // weapon first: the hands follow it
  const w=P.held?look.weapon:null,d=norm(P.dir),H=P.hand;let hr=P.handR?ln(P.handR):null,hl=P.handL?ln(P.handL):null;
- if(w==='spear'){const L=31*(look.chibi?1.3:1),a=ln(H),v=aimd(d),b=add(a,mul(v,-5)),at=s=>add(b,mul(v,s));hr=hr||a;hl=hl||at(5+P.grip);cap(at(0),at(L-5),.52*big,.48*big,t=>t<.03||Math.abs(t-.72)<.02?[40,34,38]:t>.93?C(look.band):[150,58,44],{thin:1});cap(at(L-5),at(L-4.4),.85*big,.8*big,[196,160,80]);cap(at(L-4.4),at(L-1.6),.78*big,.62*big,[214,222,232],{hi:1});cap(at(L-1.6),at(L+.4),.6*big,.15,[244,248,252],{hi:1});}
+ if(w==='spear'){const L=31*(look.chibi?1.36:1),butt=look.chibi?3.2:5,a=ln(H),v=aimd(d),b=add(a,mul(v,-butt)),at=s=>add(b,mul(v,s));hr=hr||a;hl=hl||at(butt+P.grip);cap(at(0),at(L-5),.52*big,.48*big,t=>t<.03||Math.abs(t-.72)<.02?[40,34,38]:t>.93?C(look.band):[150,58,44],{thin:1});cap(at(L-5),at(L-4.4),.85*big,.8*big,[196,160,80]);cap(at(L-4.4),at(L-1.6),.78*big,.62*big,[214,222,232],{hi:1});cap(at(L-1.6),at(L+.4),.6*big,.15,[244,248,252],{hi:1});}
  if(w==='gun'){const a=ln(H),v=aimd(d),up1=norm(sub(aimd([0,0,1]),mul(v,dot(v,aimd([0,0,1]))))),G=look.chibi?1.25:1,at=(s,z=0)=>add(add(a,mul(v,s*G)),mul(up1,z*G));hr=hr||a;hl=hl||at(P.grip);cap(at(-4.2,-1.1),at(-1,0),1.15,.8,wood);cap(at(-1,0),at(10.5,.1),.75,.6,wood);cap(at(-.4,.75),at(14.5,.75),.5,.45,[84,92,104],{hi:1});for(const s of [3,7.5])cap(at(s,.2),at(s+.3,.2),.95,.95,[196,160,80]);cap(at(14.2,.75),at(14.9,.75),.68,.68,[60,64,74]);cap(at(1.4,1.3),at(2.2,2.1),.35,.3,[230,96,50],{flat:1});pr.muzzle=at(15.2,.75);}
  if(w==='bow'){const a=ln(H),v=aimd(d),u1=norm(sub(aimd([0,0,1]),mul(v,dot(v,aimd([0,0,1]))))),pull=P.draw*7.2,bend=P.draw*1.4,pt=s=>add(add(a,mul(u1,s*(look.chibi?1.4:1))),mul(v,-Math.pow(Math.abs(s-(s>0?1:-1)*0)/(s>0?11:7),2)*(2.2+bend)+.4));
   let q=pt(-7);for(let i=1;i<=12;i++){const s=-7+i*1.5,n=pt(s);cap(q,n,.52*big,.52*big,i%4===0?C(look.band):[112,58,38]);q=n;}
@@ -61,7 +61,7 @@ function build(look,pose){
   if(P.arrow){cap(nock,add(nock,mul(v,11)),.27,.27,[214,186,128],{flat:1});cap(add(nock,mul(v,11)),add(nock,mul(v,12.3)),.5,.12,[232,238,244],{flat:1});cap(add(nock,mul(v,.4)),add(nock,mul(v,2.2)),.62,.4,[240,236,224],{flat:1});}}
  if(look.weapon==='bow'){cap(up([1.8,-3.6,3]),up([-1.6,-4,9.6]),1.35,1.45,t=>t>.86?[196,160,80]:[96,52,40]);for(let i=0;i<4;i++)cap(up([-1.7+i*.45-.5,-4+i*.25-.4,9.6]),up([-2.4+i*.5-.5,-4.2+i*.25-.4,12]),.5,.6,[240,236,224]);}
  hr=hr||ln([4.8,1,1.6]);hl=hl||ln([-4.8,1,1.6]);
- for(const s of [1,-1]){const S=up([s*4,0,7.7]);let h=s>0?hr:hl;const r=sub(h,S),D=len(r);if(D>8.4)h=add(S,mul(r,8.4/D));const el=joint(S,h,4.3,4.3,ld([s*.8,-.6,-1]));cap(S,el,1.55*fat,1.45*fat,cl);cap(el,h,1.4,1.1,t=>t>.35&&t<.82?(Math.floor(t*9)%2?sh(plate,.9):plate):cl);ell(h,axes(ld),[1.3*fat*1.1,1.3*fat*1.1,1.3*fat*1.1],skin);
+ for(const s of [1,-1]){const S=up([s*4,0,7.7]);let h=s>0?hr:hl;const r=sub(h,S),D=len(r);const al=look.chibi?4.9:4.3;if(D>al*2-.2)h=add(S,mul(r,(al*2-.2)/D));const el=joint(S,h,al,al,ld([s*.8,-.6,-1]));cap(S,el,1.55*fat,1.45*fat,cl);cap(el,h,1.4,1.1,t=>t>.35&&t<.82?(Math.floor(t*9)%2?sh(plate,.9):plate):cl);ell(h,axes(ld),[1.3*fat*1.1,1.3*fat*1.1,1.3*fat*1.1],skin);
   const so=S;cap(add(so,ud([s*.7,.1,.3])),add(so,ud([s*1.5,.1,-3])),1.5,1.7,t=>t%.36<.11?lace:plate);}
  // back flag
  if(look.flag&&!P.noFlag){const b=up([0,-3.2,2]),t=up([0,-3.8,19.5]);cap(b,t,.38,.36,[104,66,40]);pr.push({k:'q',o:t,u:add(ud([0,-6,0]),[0,0,0]),v:ud([0,-.6,-9.5]),wave:P.flag,col:(a,c)=>c<.08||c>.93?sh(look.flag,.75):Math.hypot((a-.5)*6,(c-.42)*9.5)<1.75?(Math.hypot((a-.5)*6,(c-.42)*9.5)<.7?C(look.flag):[244,240,226]):c>.74&&c<.8?[244,240,226]:C(look.flag)});cap(t,add(t,ud([0,-6.2,0])),.34,.34,[104,66,40]);}
@@ -97,7 +97,10 @@ return {build,paint,track,mixKey,REST,HIP};
 /* Motions as key poses: [second, pose, how it is entered]. Anything left out rests. */
 const Moves=(()=>{
 const T=Math.PI*2,step=(ph,s,reach,lift,w=2.1)=>{const h=Math.max(0,-lift*Math.sin(ph));return [s*w,reach*Math.cos(ph),h,h*.12*(Math.cos(ph)<0?-1:1)];};
-const g={hand:[3.7,-1.4,3.6],dir:[-.12,1,.1],twist:.35,root:[0,0,-.7],footR:[2.4,-3.6,0],footL:[-2.1,3.4,0]};// spear on guard
+/* Stances and blows follow Karmi's own code-sculpted-armies kit (its MOTION.md and spear, bow and gun tables): side-on, feet
+   wide, knees bent; rear hand at the hip near the butt, front hand far forward; weight goes back, then the rear leg drives. */
+const W0={footR:[2.8,-5.4,0],footL:[-2.2,5,0]};
+const g={...W0,hand:[5.4,-5,1.6],dir:[-.16,1,.13],grip:10,twist:.85,lean:.06,root:[0,-.3,-.7]};// spear on guard
 const loop=(dur,f)=>({dur,loop:true,pose:t=>f(t/dur*T)}),once=(dur,keys)=>({dur,pose:t=>Fig.track(keys,t)});
 const run=(o,dur=.62,reach=5.4,lift=3.8)=>loop(dur,p=>({root:[0,0,-1.3+1.3*Math.abs(Math.sin(p))],twist:.16*Math.cos(p),footR:step(p,1,reach,lift),footL:step(p+Math.PI,-1,reach,lift),flag:Math.sin(p*2),...o(p)}));
 const fall=(guard,from)=>once(1.5,[[0,guard],[.08,{...guard,...from,face:'shut'},'hit'],
@@ -107,37 +110,47 @@ const fall=(guard,from)=>once(1.5,[[0,guard],[.08,{...guard,...from,face:'shut'}
  [.86,{pitch:-1.5,shift:[0,-4,3.3],root:[0,0,-1],lean:.1,head:.1,handR:[7.4,-1,6],handL:[-7.6,-1,8.5],held:0,noFlag:1,footR:[3.2,.6,.5],footL:[-3,1.4,.6],face:'shut',noHat:1}],
  [1.02,{pitch:-1.57,shift:[0,-4,2.8],root:[0,0,-1],handR:[7.4,-1.4,5],handL:[-7.6,-1.4,8],held:0,noFlag:1,footR:[3.4,0,0],footL:[-3,.8,0],face:'shut',noHat:1}],[1.5,{pitch:-1.57,shift:[0,-4,2.8],root:[0,0,-1],handR:[7.4,-1.4,5],handL:[-7.6,-1.4,8],held:0,noFlag:1,footR:[3.4,0,0],footL:[-3,.8,0],face:'shut',noHat:1}]]);
 const react=G=>({
- 'hit high':once(.7,[[0,G],[.07,{...G,lean:-.42,twist:(G.twist||0)+.5,head:-.5,root:[0,-1.6,-1],footL:[-2.2,3,1.2],face:'shut',flag:1},'hit'],[.3,{...G,lean:-.18,head:-.1,root:[0,-1.4,-1.4],footR:[2.6,-4,0],face:'shut'}],[.7,G]]),
- 'hit low':once(.8,[[0,G],[.08,{...G,lean:.55,head:.35,root:[0,-1.8,-1.9],twist:-.1,face:'wide',flag:-1},'hit'],[.42,{...G,lean:.4,head:.1,root:[0,-1.4,-2],face:'shut'}],[.8,G]]),
- 'shoved back':once(.9,[[0,G],[.09,{...G,lean:-.3,root:[0,-2,-.8],footL:[-2.2,1,2],face:'wide',flag:1},'hit'],[.28,{...G,lean:.25,root:[0,-3,-1.8],footR:[2.8,-5.5,0],footL:[-2.2,-.5,0],face:'fierce'}],[.55,{...G,lean:.12,root:[0,-1.5,-1.4],footR:[2.6,-4,0],footL:[-2.2,1.5,.8]}],[.9,G]]),
+ 'hit high':once(.8,[[0,G],[.07,{...G,lean:-.4,twist:(G.twist||0)+.35,head:-.4,root:[0,-2.6,-1.6],footL:[-2.2,3.6,1.6],face:'shut',flag:1},'hit'],[.3,{...G,lean:-.16,head:-.1,root:[0,-2.6,-2.4],footR:[2.8,-6.6,0],footL:[-2.2,3,0],face:'shut'}],[.8,G]]),
+ 'hit low':once(.9,[[0,G],[.08,{...G,lean:.5,head:.25,root:[0,-2.4,-2.6],footL:[-2.2,3.6,0],face:'wide',flag:-1},'hit'],[.42,{...G,lean:.36,head:.1,root:[0,-1.8,-3],face:'shut'}],[.9,G]]),
+ 'shoved back':once(1,[[0,G],[.09,{...G,lean:-.26,root:[0,-3,-1.6],footL:[-2.2,2,2.4],face:'wide',flag:1},'hit'],[.3,{...G,lean:.22,root:[0,-5,-3],footR:[3,-10,0],footL:[-2.2,0,0],face:'fierce'}],[.62,{...G,lean:.12,root:[0,-3,-2.2],footR:[2.8,-7.6,1],footL:[-2.2,1.6,0]}],[1,G]]),
  'falls':fall(G,{lean:-.4,head:-.45,root:[0,-1.2,-.6]}),
- 'knees give way':once(1.7,[[0,G],[.1,{...G,lean:.35,head:.3,root:[0,-.8,-1.4],face:'shut'},'hit'],[.45,{root:[0,0,-5.7],lean:.3,head:.45,footR:[2.4,-4,.6,-1.2],footL:[-2.2,1.4,0],handR:[1.6,3,2.4],handL:[-1.6,3,3.2],held:0,noFlag:1,face:'shut'}],[.95,{root:[0,0,-5.8],lean:.42,head:.6,footR:[2.4,-4,.6,-1.2],footL:[-2.2,1.4,0],handR:[1.6,3,2.2],handL:[-1.6,3,3],held:0,noFlag:1,face:'shut'}],[1.3,{pitch:1.45,shift:[0,3.4,2.6],root:[0,0,-2],lean:.1,head:-.2,footR:[2.4,-1,1],footL:[-2.2,0,.6],handR:[5,3,9],handL:[-5,3,9],held:0,noFlag:1,face:'shut'},'in'],[1.7,{pitch:1.52,shift:[0,3.4,2.4],root:[0,0,-1.6],lean:0,head:-.1,footR:[2.6,-.6,.4],footL:[-2.4,0,0],handR:[5.6,2,9],handL:[-5.6,2,8],held:0,noFlag:1,face:'shut'}]]),
+ 'knees give way':once(1.7,[[0,G],[.1,{...G,lean:.35,head:.3,root:[0,-.8,-1.4],face:'shut'},'hit'],[.45,{root:[0,0,-5.7],lean:.3,head:.45,footR:[2.4,-4,.6,-1.2],footL:[-2.2,1.4,0],handR:[1.6,3,2.4],handL:[-1.6,3,3.2],held:0,noFlag:1,face:'shut'}],[.95,{root:[0,0,-5.8],lean:.42,head:.6,footR:[2.4,-4,.6,-1.2],footL:[-2.2,1.4,0],handR:[1.6,3,2.2],handL:[-1.6,3,3],held:0,noFlag:1,face:'shut'}],[1.3,{pitch:1.45,shift:[0,3.4,2.6],root:[0,0,-2],lean:.1,head:-.2,footR:[2.4,-1,1],footL:[-2.2,0,.6],handR:[5,3,9],handL:[-5,3,9],held:0,noFlag:1,face:'shut',noHat:1},'in'],[1.7,{pitch:1.52,shift:[0,3.4,2.4],root:[0,0,-1.6],lean:0,head:-.1,footR:[2.6,-.6,.4],footL:[-2.4,0,0],handR:[5.6,2,9],handL:[-5.6,2,8],held:0,noFlag:1,face:'shut',noHat:1}]]),
  'panic run':run(p=>({lean:.3,head:-.35,turn:-.5+.35*Math.sin(p),face:'wide',held:0,noHat:1,handR:[5.6,2.6+1.4*Math.sin(p*2),9.6+Math.cos(p*2)],handL:[-5.6,2.6-1.4*Math.sin(p*2),9.6-Math.cos(p*2)]}),.46,5.6,4.4),
  'victory':loop(.9,p=>({...G,root:[0,0,1.1*Math.max(0,Math.sin(p))-.4],lean:-.12,head:-.3,face:'fierce',hand:[4.4,1.5,8.6+1.5*Math.sin(p)],dir:[.1,.3,1],handL:[-5.4,1,9.4+1.6*Math.sin(p)],footR:[2.4,-1.2,.8*Math.max(0,Math.sin(p))],footL:[-2.4,1.2,.8*Math.max(0,Math.sin(p))],flag:Math.sin(p),arrow:0}))
 });
 const idle=(G,o={})=>loop(1.6,p=>({...G,root:[0,G.root?.[1]||0,(G.root?.[2]||0)-.35+.35*Math.cos(p)],flag:Math.sin(p)*.7,head:.04*Math.sin(p),...o}));
+const cock={...g,hand:[5.8,-8,2.8],dir:[-.16,1,.03],grip:12,twist:1.15,lean:-.1,root:[0,-2.8,-1.9],footL:[-2.2,5,.5],face:'fierce',flag:-.6};
+const lunge={...g,hand:[4.6,-.6,2.6],dir:[-.14,1,.06],grip:8.4,twist:.35,lean:.36,root:[0,3.4,-2.3],footL:[-2.2,10,0],footR:[2.8,-5.4,.4,-.5],face:'fierce',flag:1};
+const shoulder={hand:[1.6,5.2,3],dir:[-.03,-.62,.78],twist:.15};// pole over the shoulder: the face stays free
 const spear={
+ 'at rest':idle({...shoulder,handL:[-5,1.4,1.2],footR:[2.6,-2,0],footL:[-2.4,2.4,0]}),
  'on guard':idle(g),
- 'march':run(p=>({lean:.12,hand:[4,-1,3.6+.3*Math.sin(p*2)],dir:[.05,.75,.65]}),.8,4.6,2.8),
- 'charge':run(p=>({lean:.3,face:'fierce',hand:[3.8,-1.6,3.6],dir:[-.08,1,.03]}),.52,6.4,4.4),
- 'thrust':once(.95,[[0,g],[.26,{...g,hand:[4.4,-4.6,5.2],dir:[-.1,1,.02],twist:.75,lean:-.16,root:[0,-1.7,-1.1],face:'fierce',flag:-.6}],[.33,{...g,hand:[3,4.4,5.4],dir:[-.12,1,.02],grip:3.4,twist:-.45,lean:.34,root:[0,1.9,-2.1],footL:[-2.2,6.2,0],footR:[2.6,-3.6,.3,-.4],face:'fierce',flag:1},'hit'],[.5,{...g,hand:[3,4,5],dir:[-.12,1,-.02],grip:3.4,twist:-.4,lean:.32,root:[0,1.8,-2.1],footL:[-2.2,6.2,0],footR:[2.6,-3.6,.3,-.4],face:'fierce'}],[.95,g]]),
- 'overhead stab':once(1.05,[[0,g],[.32,{...g,hand:[4.2,-2.2,10],dir:[-.1,1,-.18],twist:.5,lean:-.24,root:[0,-1,.2],footL:[-2.2,3,1.6],face:'fierce'}],[.4,{...g,hand:[3.4,3.2,7.2],dir:[-.12,1,-.42],grip:4,twist:-.35,lean:.42,root:[0,1.4,-2.2],footL:[-2.2,5.6,0],face:'fierce',flag:1},'hit'],[.6,{...g,hand:[3.4,3.2,7],dir:[-.12,1,-.46],grip:4,twist:-.35,lean:.42,root:[0,1.4,-2.2],footL:[-2.2,5.6,0],face:'fierce'}],[1.05,g]]),
- 'parry':once(.75,[[0,g],[.1,{...g,hand:[4.6,1.6,4.2],dir:[-.75,.55,.75],grip:6,twist:.1,lean:-.12,root:[0,-1,-1],face:'fierce'},'hit'],[.2,{...g,hand:[4.8,.6,4.2],dir:[-.75,.45,.85],grip:6,lean:-.28,root:[0,-2,-1.6],face:'shut',flag:1},'hit'],[.75,g]]),
- 'brace for cavalry':idle({...g,root:[0,-.4,-5],lean:.14,hand:[3.4,-2.6,3.4],dir:[-.08,.86,.5],footR:[2.6,-4.4,.4,-1],footL:[-2.2,3.2,0],face:'fierce'}),
+ 'march':run(p=>({...shoulder,lean:.1,handL:[-5,3.4*Math.cos(p),1.6]}),.84,5,2.8),
+ 'charge':run(p=>({lean:.34,face:'fierce',twist:.6+.1*Math.cos(p),hand:[5.4,-5.4,2.2],dir:[-.16,1,.05],grip:10}),.52,7.4,4.8),
+ 'thrust':once(1.05,[[0,g],[.3,cock],[.4,{...cock,hand:[5.4,-5,2.6],twist:.8,lean:.08,root:[0,-.4,-1.5],footL:[-2.2,7.6,1.6]}],[.47,lunge,'hit'],[.62,{...lunge,root:[0,3.6,-2.6]}],[.84,{...g,hand:[5.2,-3.4,1.8],lean:.14,root:[0,1,-1.2],footL:[-2.2,6.6,.8]}],[1.05,g]]),
+ 'overhead stab':once(1.15,[[0,g],[.34,{...cock,hand:[6,-4.4,8.4],dir:[-.14,1,-.05],grip:9.5,lean:-.14,root:[0,-2.4,-1.6]}],[.46,{...lunge,hand:[4.8,.4,7.6],dir:[-.14,1,-.34],grip:8.4,lean:.42},'hit'],[.64,{...lunge,hand:[4.8,.4,7.2],dir:[-.14,1,-.38],grip:8.4,lean:.42}],[1.15,g]]),
+ 'beat down':once(1.15,[[0,g],[.3,{...cock,hand:[5.4,-3.4,1],dir:[-.1,.72,.72],grip:9.5}],[.46,{...lunge,dir:[-.14,1,-.06],lean:.3},'hit'],[.62,{...lunge,dir:[-.14,1,-.12],lean:.34}],[1.15,g]]),
+ 'parry':once(.85,[[0,g],[.12,{...g,hand:[5.8,-3,1],dir:[-.2,.8,.6],grip:9.5,twist:1,lean:-.06,root:[0,-1.6,-2.4],face:'fierce'},'hit'],[.24,{...g,hand:[6,-4,1],dir:[-.2,.74,.7],grip:9.5,twist:1.1,lean:-.2,root:[0,-3,-3],footL:[-2.2,4.2,.8],face:'shut',flag:1},'hit'],[.5,{...g,dir:[-.16,1,.3],root:[0,-1.6,-2.2]}],[.85,g]]),
+ 'brace for cavalry':idle({...g,root:[0,-1,-4.9],lean:.16,twist:.7,hand:[5.4,-4.4,1.4],dir:[-.12,.9,.46],grip:9,footR:[2.8,-6,.4,-1],footL:[-2.2,4.6,0],face:'fierce'}),
  ...react(g)};
-const b0={hand:[-3.6,4.2,3.4],dir:[-.1,.8,-.42],twist:.1,handR:[4.6,.6,1.8],footR:[2.4,-1.6,0],footL:[-2.1,2,0]},bd={hand:[-2.2,6.8,8.2],dir:[0,1,.34],twist:.9,lean:-.08,head:-.12,turn:-.6,footR:[2.8,-2.6,0],footL:[-2.2,3,0],arrow:1,face:'calm'};
+const b0={hand:[1.6,8,1.6],dir:[-.05,.9,-.4],twist:.55,handR:[5.4,1.4,1.4],footR:[2.6,-3,0],footL:[-2.2,3,0],root:[0,0,-.6]};
+const bd={...W0,footR:[2.8,-4.4,0],footL:[-2.2,4.4,0],root:[0,-.4,-.4],hand:[2.6,12.4,6.8],dir:[0,1,.16],twist:1.15,lean:-.07,arrow:1};
+const nock={...bd,hand:[3.4,8.4,3.4],dir:[0,1,-.2],twist:.75,lean:.08,head:.12,draw:.02},loosed={...bd,draw:0,arrow:0,handR:[7.6,-6,7.4],twist:1.35,lean:-.12,face:'fierce',flag:1};
+const low={root:[0,-.6,-4.9],footR:[2.8,-5,.4,-1.05],footL:[-2.2,4.2,0]};
+const shot=o=>once(2.1,[[0,b0],[.28,{...b0,...o,handR:[4.6,-4.6,7.6],twist:.8}],[.56,{...nock,...o}],[.86,{...bd,...o,draw:.35}],[1.18,{...bd,...o,draw:1}],[1.42,{...bd,...o,draw:1.04,face:'fierce'}],[1.46,{...loosed,...o},'hit'],[1.68,{...loosed,...o,hand:[2.6,11.6,5.4],dir:[0,1,-.05],handR:[7.4,-5,6]}],[2.1,b0]]);
 const bow={
- 'at ease':idle(b0),'march':run(p=>({...b0,footR:step(p,1,3.8,2.4),footL:step(p+Math.PI,-1,3.8,2.4),handR:[4.8,2.4*Math.cos(p),2.6]}),.8),
- 'draw and loose':once(2,[[0,b0],[.3,{...b0,handR:[1.6,-2.6,8.6],twist:.3}],[.6,{...bd,hand:[-2.4,5.4,5.6],dir:[0,1,.1],draw:.05}],[1.15,{...bd,draw:1}],[1.4,{...bd,draw:1,face:'fierce'}],[1.44,{...bd,draw:0,arrow:0,handR:[3.6,-4.4,8.4],face:'fierce',flag:1},'hit'],[1.65,{...bd,draw:0,arrow:0,hand:[-2.4,6.6,7],dir:[0,1,.05],handR:[4.6,-4,7]}],[2,b0]]),
- 'kneeling shot':once(2,[[0,{...b0}],[.35,{...bd,root:[0,0,-5.2],footR:[2.6,-3.8,.5,-1.1],footL:[-2.2,3,0],hand:[-2.4,5.4,5.6],draw:.05}],[.95,{...bd,root:[0,0,-5.2],footR:[2.6,-3.8,.5,-1.1],footL:[-2.2,3,0],draw:1}],[1.25,{...bd,root:[0,0,-5.2],footR:[2.6,-3.8,.5,-1.1],footL:[-2.2,3,0],draw:1,face:'fierce'}],[1.29,{...bd,root:[0,0,-5.2],footR:[2.6,-3.8,.5,-1.1],footL:[-2.2,3,0],arrow:0,handR:[3.6,-4.4,8.4]},'hit'],[2,b0]]),
+ 'at ease':idle(b0),'march':run(p=>({...b0,twist:.3,handR:[5.6,2.6*Math.cos(p),1.4],footR:step(p,1,4.4,2.6),footL:step(p+Math.PI,-1,4.4,2.6)}),.84),
+ 'draw and loose':shot({}),'kneeling shot':shot(low),
  ...react(b0)};
-const a0={hand:[3.2,.8,2.2],dir:[-.25,.7,.62],grip:5,twist:.2,footR:[2.4,-1.6,0],footL:[-2.1,2,0]},aim={hand:[1.9,2.6,8.9],dir:[-.08,1,.03],grip:5,twist:.7,lean:.08,head:.1,turn:-.45,root:[0,0,-1],footR:[2.7,-3,0],footL:[-2.2,3.2,0]};
-const kn={root:[0,0,-5.3],footR:[2.6,-3.8,.5,-1.1],footL:[-2.2,3,0]};
+const a0={hand:[5.2,1.6,-.4],dir:[-.42,.5,.8],grip:6.5,twist:.4,footR:[2.6,-2.8,0],footL:[-2.2,2.8,0],root:[0,0,-.5]};
+const aim={...W0,footR:[2.8,-4.6,0],footL:[-2.2,4.4,0],hand:[4.6,4.4,6.9],dir:[-.1,1,.05],grip:7,twist:.8,lean:.1,root:[0,.4,-.6]};
+const kick={hand:[4.8,2.4,7.4],dir:[-.1,1,.3],lean:-.14,root:[0,-1.2,-.9],face:'shut',fire:1,flag:1};
+const stand={...W0,hand:[4,8.6,-3.4],dir:[0,-.1,1],grip:9,twist:.4,footR:[2.8,-3.6,0],footL:[-2.2,3.6,0],root:[0,-.4,-1],lean:.08,head:.14};
 const gun={
- 'at ease':idle(a0),'march':run(p=>({...a0,footR:step(p,1,3.8,2.4),footL:step(p+Math.PI,-1,3.8,2.4)}),.8),
- 'aim and fire':once(1.5,[[0,a0],[.35,aim],[.72,{...aim,face:'fierce'}],[.76,{...aim,hand:[2.1,.8,9.2],dir:[-.08,1,.3],lean:-.2,root:[0,-1,-1.2],face:'shut',fire:1,flag:1},'hit'],[.95,{...aim,hand:[2,1.6,8.8],dir:[-.08,1,.16],lean:-.08,root:[0,-.8,-1.2]}],[1.5,a0]]),
- 'kneel and fire':once(1.7,[[0,a0],[.4,{...aim,...kn}],[.82,{...aim,...kn,face:'fierce'}],[.86,{...aim,...kn,hand:[2.1,.9,9.1],dir:[-.08,1,.26],lean:-.18,face:'shut',fire:1},'hit'],[1.1,{...aim,...kn}],[1.7,a0]]),
- 'reload':once(2.2,[[0,a0],[.35,{hand:[1,4,-1],dir:[0,-.12,1],grip:6.5,handR:[2,4,10],head:.3,lean:.1,ram:1}],[.6,{hand:[1,4,-1],dir:[0,-.12,1],grip:6.5,handR:[1.4,4,6.5],head:.3,lean:.16,ram:1}],[.85,{hand:[1,4,-1],dir:[0,-.12,1],grip:6.5,handR:[2,4,10.4],head:.3,lean:.1}],[1.1,{hand:[1,4,-1],dir:[0,-.12,1],grip:6.5,handR:[1.4,4,6.5],head:.3,lean:.16}],[1.4,{hand:[1,4,-1],dir:[0,-.12,1],grip:6.5,handR:[2,4,10.4],head:.3}],[2.2,a0]]),
+ 'at ease':idle(a0),'march':run(p=>({...a0,twist:.25,footR:step(p,1,4.4,2.6),footL:step(p+Math.PI,-1,4.4,2.6)}),.84),
+ 'aim and fire':once(1.6,[[0,a0],[.38,aim],[.76,{...aim,face:'fierce',root:[0,.6,-.8]}],[.8,{...aim,...kick},'hit'],[1,{...aim,hand:[4.6,3.6,7],dir:[-.1,1,.14],lean:0,root:[0,-.5,-.7]}],[1.6,a0]]),
+ 'kneel and fire':once(1.8,[[0,a0],[.42,{...aim,...low}],[.86,{...aim,...low,face:'fierce'}],[.9,{...aim,...low,...kick,root:[0,-1.4,-4.9]},'hit'],[1.14,{...aim,...low}],[1.8,a0]]),
+ 'reload':once(2.4,[[0,a0],[.35,{...stand,handR:[4.6,8.4,9.6],ram:1}],[.62,{...stand,handR:[4.6,8.2,5.4],lean:.18,ram:1}],[.9,{...stand,handR:[4.6,8.4,9.8]}],[1.16,{...stand,handR:[4.6,8.2,5.4],lean:.18}],[1.5,{...stand,handR:[4.6,8.4,9.6]}],[1.9,{...aim,hand:[4.8,3,2.6],dir:[-.2,1,.4]}],[2.4,a0]]),
  ...react(a0)};
 return {spear,bow,gun};
 })();
@@ -147,19 +160,19 @@ const LOOK=[{cloth:'#3f62c0',plate:'#2f4684',band:'#d84a3a',flag:'#2f56b4'},{clo
 const heads={};const headOf=(w,s,pr)=>heads[s+w+(pr.down?'rest':pr.face)+(pr.noHat?1:0)];
 const W=230,H=150,X0=112,keep=new Map(),frame=(w,m,s,i)=>{const k=[w,m,s,i].join();let c=keep.get(k);if(!c){const A=Moves[w][m];c=document.createElement('canvas');c.width=W;c.height=H;const pr=Fig.build(look(w,s),A.pose(i/24)),d=Fig.paint(pr,W,H,X0,H-14,{head:headOf(w,s,pr)});c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buffer),W,H),0,0);keep.set(k,c);}return c;};
 const img={},wait=[];for(const k in OLD)if(k.startsWith('head')){const i=new Image(),n=k.slice(4);i.src=OLD[k];wait.push(i.decode().then(()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);heads[n]={w:c.width,h:c.height,d:new Uint32Array(x.getImageData(0,0,c.width,c.height).data.buffer),ax:OLD['at'+n][0],ay:OLD['at'+n][1]};}));}else if(!k.startsWith('at')){img[k]=new Image();img[k].src=OLD[k];}
-const today=(w,m,t)=>{const seq=(p,n,f)=>p+(Math.floor(t*f)%n);if(/march|charge/.test(m))return w+seq('run',4,8);if(m==='panic run')return w+seq('flee',2,8);if(m==='victory')return img[w+'cheer']?w+'cheer':w+'idle0';if(m==='brace for cavalry')return w+'brace';if(m==='reload')return w+(t<1.6?'reload':'idle0');if(m==='parry')return w+'idle0';if(/hit|shoved/.test(m))return w+(t<.35?'hurt':'idle0');if(m==='falls')return w+'hurt';if(m==='knees give way')return w+(t<.4?'stagger':t<.9?'kneel':'rest');if(/thrust|stab|loose|shot|fire/.test(m)){const A=Moves[w][m],h=w==='spear'?.33:w==='bow'?1.44:/kneel/.test(m)?.86:.76;return w+(t<h-.5?'idle0':t<h?(w==='spear'?'wind':'aim'):t<h+.12?'atk':t<h+.28?'follow':t<h+.45?'recover':'idle0');}return w+seq('idle',3,3);};
+const today=(w,m,t)=>{const seq=(p,n,f)=>p+(Math.floor(t*f)%n);if(/march|charge/.test(m))return w+seq('run',4,8);if(m==='panic run')return w+seq('flee',2,8);if(m==='victory')return img[w+'cheer']?w+'cheer':w+'idle0';if(m==='brace for cavalry')return w+'brace';if(m==='reload')return w+(t<1.6?'reload':'idle0');if(m==='parry')return w+'idle0';if(/hit|shoved/.test(m))return w+(t<.35?'hurt':'idle0');if(m==='falls')return w+'hurt';if(m==='knees give way')return w+(t<.4?'stagger':t<.9?'kneel':'rest');if(/thrust|stab|loose|shot|fire/.test(m)){const A=Moves[w][m],h=w==='spear'?.47:w==='bow'?1.46:/kneel/.test(m)?.86:.76;return w+(t<h-.5?'idle0':t<h?(w==='spear'?'wind':'aim'):t<h+.12?'atk':t<h+.28?'follow':t<h+.45?'recover':'idle0');}return w+seq('idle',3,3);};
 let arm='spear',mv='thrust',slow=1,side=0,t0=0;const big=document.getElementById('big').getContext('2d'),fc=document.getElementById('fight').getContext('2d');
 const put=(x,c,px,py,k,flip,rot)=>{x.save();x.translate(px,py);x.scale(flip?-k:k,k);if(rot)x.rotate(rot);x.drawImage(c,-X0,-(H-14));x.restore();};
 const bt=(p,list,cur,go)=>{p.innerHTML='';for(const v of list){const b=document.createElement('button');b.textContent=v[0].toUpperCase()+v.slice(1);b.setAttribute('aria-pressed',v===cur);b.onclick=()=>go(v);p.append(b);}};
 const ui=()=>{bt(document.getElementById('arms'),['spear','bow','gun'],arm,v=>{arm=v;mv={spear:'thrust',bow:'draw and loose',gun:'aim and fire'}[v];t0=now;ui();});bt(document.getElementById('moves'),Object.keys(Moves[arm]),mv,v=>{mv=v;t0=now;ui();});};
 document.getElementById('slow').onclick=e=>{slow=slow===1?.3:1;e.target.setAttribute('aria-pressed',slow!==1);};document.getElementById('red').onclick=e=>{side=1-side;e.target.setAttribute('aria-pressed',!!side);};
 /* fights: when, who strikes, how, and the answer */
-const ACT=[['thrust','parry'],['overhead stab','hit high'],['thrust','hit low'],['thrust','falls'],['overhead stab','shoved back'],['thrust','knees give way']];
+const ACT=[['thrust','parry'],['beat down','hit high'],['thrust','hit low'],['thrust','falls'],['overhead stab','shoved back'],['thrust','knees give way']];
 let now=0,last=0;function draw(){
  const A=Moves[arm][mv],T=A.loop?A.dur:A.dur+.7,t=((now-t0)%T+T)%T,tt=Math.min(t,A.loop?t:A.dur);big.fillStyle='#6f9050';big.fillRect(0,0,600,230);big.imageSmoothingEnabled=false;big.fillStyle='#5f8045';big.fillRect(299,0,2,230);
  const n=today(arm,mv,tt),o=img[(side?'r':'')+n]||img[n];if(o&&o.width){big.save();big.translate(150,212);if(mv==='falls'){const q=Math.min(1,Math.max(0,(tt-.08)/.55));big.translate(-24*q,-14*q);big.rotate(-1.5*q*q);}big.drawImage(o,-o.width*.75,-o.height*1.5,o.width*1.5,o.height*1.5);big.restore();}
  put(big,frame(arm,mv,side,Math.floor(tt*24)),450,212,1.5);
- fc.fillStyle='#6f9050';fc.fillRect(0,0,600,300);fc.imageSmoothingEnabled=false;const C=3.2;ACT.forEach((a,i)=>{const col=i%3,row=i/3|0,x=92+col*172,y=135+row*140,u=(now+i*.45)%C,sw=i%2;const s1=Moves.spear[a[0]],s2=Moves.spear[a[1]],hit=a[0]==='thrust'?.33:.4,b=u-hit;
+ fc.fillStyle='#6f9050';fc.fillRect(0,0,600,300);fc.imageSmoothingEnabled=false;const C=3.2;ACT.forEach((a,i)=>{const col=i%3,row=i/3|0,x=92+col*172,y=135+row*140,u=(now+i*.45)%C,sw=i%2;const s1=Moves.spear[a[0]],s2=Moves.spear[a[1]],hit=a[0]==='thrust'?.47:.46,b=u-hit;
   const f1=u<s1.dur?frame('spear',a[0],sw,Math.floor(u*24)):frame('spear','on guard',sw,Math.floor((u%1.6)*24)),f2=b<0?frame('spear','on guard',1-sw,Math.floor((u%1.6)*24)):frame('spear',a[1],1-sw,Math.floor(Math.min(b,s2.dur)*24));const L=x-18,R=x+82;
   if(sw){put(fc,f2,L,y,1);put(fc,f1,R,y,1,true);}else{put(fc,f2,R,y,1,true);put(fc,f1,L,y,1);}
   if(b>0&&b<.1){fc.fillStyle='#fff6d8';const X=sw?L+16:R-16;for(let k=0;k<5;k++)fc.fillRect(X+Math.cos(k*1.3)*b*150,y-44+Math.sin(k*1.3)*b*150,3,3);}});}
