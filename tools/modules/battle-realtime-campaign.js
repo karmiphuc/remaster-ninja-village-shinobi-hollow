@@ -108,7 +108,7 @@ function rtUpdateExtras(dt){const R=BT.rt,t=R.model.time;for(const f of R.model.
   if(!m.alive){m.alive=true;m.fate=null;m.hidden=false;m.fateAt=0;}
   if(m.personal){rtMapSource(m);continue;}
   const owner=m.ownerActor,n=Math.max(1,m.heroCount),baseY=f.y+(m.heroIndex-(n-1)/2)*Math.min(40,Math.max(24,(f.rows-1)*f.stride/n));
-  let tx=m.hq?(f.side?1335:65):owner?owner.x-f.face*(10+(i%3)*8):f.x+f.face*(f.type==='inf'&&!m.vanguard?-14:8),ty=m.hq?260+(i%5)*33:owner?owner.y+((i%3)-1)*14:baseY;
+  let tx=m.hq?(f.side?1335:65):owner?owner.x-f.face*(16+(i%3)*16):f.x+f.face*(f.type==='inf'&&!m.vanguard?-14:8),ty=m.hq?260+(i%5)*33:owner?owner.y+((i%3)-1)*26:baseY;
   if(m.vanguard&&f.order!=='hold'&&f.stance!=='pikewall'&&!(f.type==='cav'&&(f.state==='withdraw'||f.state==='regroup'))){const e=m.chargeTarget,ranged=f.type==='gun'||f.type==='arc',lead=ranged?42:70;
    tx=f.x+f.face*lead;if(e?.alive){const stop=e.x-f.face*(ranged?180:14);tx=f.face>0?Math.min(tx,stop):Math.max(tx,stop);ty=clamp(e.y,baseY-45,baseY+45);}
   }

@@ -66,6 +66,7 @@ const ignorable = t => /Failed to load resource: net::ERR_(TUNNEL_CONNECTION_FAI
         // identities: tight infantry, straight gunner files, staggered archers, wide cavalry
         const by = t => F.find(f => f.type === t); check(by('inf').colStep < by('gun').colStep && by('gun').colStep < by('cav').colStep && by('arc').colStep < by('cav').colStep, 'File spacing by arm');
         check(by('cav').rowStep >= by('inf').rowStep, 'Cavalry rank spacing');
+        F.filter(f => f.R > 1).forEach(f => check(f.rowStep >= 17.5 * BT.armySc, `${f.type} ranks hide each other: ${f.rowStep}`));
         { const g = by('gun').g, cols = new Map(); g.spr.forEach(s => { const c = Math.round((s.sx - g.front) / g.colStep * 100) / 100; check(Math.abs(c - Math.round(c)) < 1e-6, 'Gunner off its file'); }); }
         { const g = by('arc').g, xs = new Set(g.spr.map(s => Math.round(Math.abs(s.sx - g.front) / (g.colStep * .5)))); check([...g.spr].some(s => Math.abs(Math.abs(s.sx - g.front) / g.colStep % 1 - .5) < 1e-6), 'Archers not staggered'); }
         F.forEach(f => check(f.sep >= Math.min(f.rowStep, f.colStep * (f.g.stag ? .5 : 1)) - 1e-6 && f.sep > 8, `${f.type} soldiers overlap: ${f.sep}`));
