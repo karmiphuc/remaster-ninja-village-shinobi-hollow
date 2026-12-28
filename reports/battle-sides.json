@@ -1,0 +1,53 @@
+{
+  "heads": {
+    "jingasa": [
+      -138,
+      155
+    ],
+    "iron_jingasa": [
+      -138,
+      147
+    ],
+    "gunnerhat": [
+      -112,
+      115
+    ],
+    "zunari": [
+      -136,
+      161
+    ],
+    "kawari": [
+      -40,
+      144
+    ],
+    "kabuto": [
+      -50,
+      143
+    ],
+    "hineno": [
+      -124,
+      134
+    ],
+    "archer_jingasa": [
+      -138,
+      155
+    ],
+    "dragon_kabuto": [
+      -7,
+      134
+    ],
+    "moon_kabuto": [
+      -133,
+      138
+    ],
+    "captain_hat": [
+      -106,
+      122
+    ]
+  },
+  "live": 341,
+  "blue": 34,
+  "red": 46,
+  "kept": 0,
+  "checks": 20
+}
